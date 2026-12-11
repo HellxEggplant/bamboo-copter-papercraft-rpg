@@ -747,6 +747,129 @@
     display: inline-flex;
     animation: sheetTurn 0.35s ease;
   }
+
+  /* ========== 手机竖屏专属响应式适配 (<= 768px) ========== */
+  @media (max-width: 768px) {
+    body { padding: 8px; }
+    .topbar {
+      padding: 8px 10px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand { width: 100%; justify-content: space-between; font-size: 15px; }
+    .brand-stamp { font-size: 10px; padding: 2px 6px; }
+    .stage-nav {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .stage-nav .pbtn {
+      padding: 7px 6px;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+    .top-tools {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .top-tools .pbtn {
+      flex: 1 1 auto;
+      padding: 6px 7px;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .book-frame { padding: 6px; }
+    .atlas-inner { outline-offset: -3px; }
+
+    /* 舞台 1 手机竖屏 */
+    .rpg-wrap { height: 58vh; min-height: 390px; max-height: 490px; }
+    .rpg-hud {
+      top: 8px; left: 8px; right: 8px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quest-card { padding: 7px 10px; max-width: 100%; width: 100%; }
+    .quest-kicker { font-size: 10px; }
+    .quest-title { font-size: 13px; }
+    .quest-desc { font-size: 11.5px; line-height: 1.4; }
+    .inv-strip {
+      width: 100%;
+      padding: 5px 8px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .inv-slot { padding: 3px 7px; font-size: 11.5px; }
+    .rpg-hint { font-size: 11px; width: 92%; text-align: center; bottom: 8px; }
+    .dialogue-sheet {
+      left: 8px; right: 8px; bottom: 8px;
+      padding: 10px 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .dialogue-sheet .cut-avatar { width: 52px; height: 52px; }
+    .dialogue-sheet .cut-avatar svg { width: 46px; height: 46px; }
+    .dlg-text { font-size: 13px; line-height: 1.5; }
+    #dlgActions { width: 100%; }
+    #dlgActions .pbtn { width: 100%; padding: 9px 12px; }
+
+    /* 舞台 2 手机竖屏 */
+    .lab-grid { min-height: auto; }
+    .lab-stage { border-right: 0; border-bottom: 1.5px solid var(--ink-line); }
+    #lab3d { height: 320px; }
+    .telemetry-card {
+      top: 8px; left: 8px;
+      padding: 6px 8px;
+      gap: 4px 10px;
+      min-width: 196px;
+      max-width: calc(100% - 16px);
+    }
+    .tel-item { font-size: 10px; }
+    .tel-item strong { font-size: 12.5px; }
+    .unit-popover { width: min(265px, calc(100vw - 44px)); font-size: 12px; }
+    .orbit-note { display: none; }
+    .npc-reaction { margin: 8px; padding: 8px 10px; min-height: 76px; gap: 9px; }
+    .npc-reaction .cut-avatar { width: 48px; height: 48px; }
+    .npc-reaction .cut-avatar svg { width: 42px; height: 42px; }
+    .npc-reaction .msg-text { font-size: 12.5px; }
+    .lab-controls { padding: 12px 10px; gap: 9px; }
+    .lab-controls h2 { font-size: 15px; }
+    .cstep { font-size: 10.5px; padding: 5px 2px; }
+    .seg-btn { padding: 9px 4px; font-size: 12px; min-height: 38px; }
+    .rub-track { height: 26px; }
+    .rub-pad { padding: 10px 10px; }
+
+    /* 舞台 3 手机竖屏 */
+    .story-wrap { padding: 12px 10px; gap: 12px; }
+    .pinwheel-box { padding: 10px; gap: 12px; }
+    #pinwheel3d { height: 255px; }
+    .compare-tags { grid-template-columns: 1fr; }
+
+    /* 舞台 4 手机竖屏：把 3D 透视仪置顶，点下方电器立刻看到模型！ */
+    .life-wrap { padding: 12px 10px; }
+    .life-header h2 { font-size: 16px; }
+    .life-grid { display: flex; flex-direction: column; gap: 12px; }
+    .xray-panel { order: -1; padding: 10px; }
+    #xray3d { height: 220px; }
+    .app-card { padding: 9px 10px; }
+    .app-name { font-size: 13.5px; }
+
+    /* 封面加载页小屏完整一屏展示 */
+    .loader-overlay { padding: 12px; }
+    .loader-book { padding: 8px; }
+    .loader-inner { padding: 20px 16px 18px; gap: 10px; }
+    .loader-emblem { width: 74px; height: 74px; }
+    .loader-emblem svg { width: 60px; height: 60px; }
+    .loader-title { font-size: 20px; }
+    .loader-sub { font-size: 12.5px; }
+    .loader-start-btn { padding: 11px 14px; font-size: 14px; }
+  }
 </style>
 
 <!-- 使用 papercraft 官方测试版本 three@0.187.0 + 本地 papercraft/lib/ 引擎 -->
@@ -3800,25 +3923,36 @@ document.getElementById("btnRestart").addEventListener("click", () => {
 });
 
 function handleResize() {
+  const isPortrait = window.innerWidth <= 768;
   if (rpgEl.clientWidth > 0) {
-    rpgCamera.aspect = rpgEl.clientWidth / 570;
+    const h = rpgEl.clientHeight || (isPortrait ? 420 : 570);
+    const asp = rpgEl.clientWidth / h;
+    rpgCamera.aspect = asp;
+    rpgCamera.fov = asp < 1.05 ? 36 : 27;
     rpgCamera.updateProjectionMatrix();
-    rpgPost.setSize(rpgEl.clientWidth, 570);
+    rpgPost.setSize(rpgEl.clientWidth, h);
   }
   if (labEl.clientWidth > 0) {
-    labCamera.aspect = labEl.clientWidth / 470;
+    const h = labEl.clientHeight || (isPortrait ? 320 : 470);
+    const asp = labEl.clientWidth / h;
+    labCamera.aspect = asp;
+    labCamera.fov = asp < 1.15 ? 44 : 34;
     labCamera.updateProjectionMatrix();
-    labRenderer.setSize(labEl.clientWidth, 470);
+    labRenderer.setSize(labEl.clientWidth, h);
   }
   if (pwEl.clientWidth > 0) {
-    pwCamera.aspect = pwEl.clientWidth / 310;
+    const h = pwEl.clientHeight || (isPortrait ? 255 : 310);
+    const asp = pwEl.clientWidth / h;
+    pwCamera.aspect = asp;
+    pwCamera.fov = asp < 1.35 ? 46 : 36;
     pwCamera.updateProjectionMatrix();
-    pwRenderer.setSize(pwEl.clientWidth, 310);
+    pwRenderer.setSize(pwEl.clientWidth, h);
   }
   if (xrayEl.clientWidth > 0) {
-    xrayCamera.aspect = xrayEl.clientWidth / 235;
+    const h = xrayEl.clientHeight || (isPortrait ? 220 : 235);
+    xrayCamera.aspect = xrayEl.clientWidth / h;
     xrayCamera.updateProjectionMatrix();
-    xrayRenderer.setSize(xrayEl.clientWidth, 235);
+    xrayRenderer.setSize(xrayEl.clientWidth, h);
   }
 }
 window.addEventListener("resize", handleResize);
