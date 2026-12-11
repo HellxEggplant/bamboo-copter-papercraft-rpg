@@ -1,0 +1,3250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>救小猫！竹蜻蜓大冒险 — Papercraft 立体纸艺版</title>
+<style>
+  /* ==========================================================================
+     Papercraft UI Design System (strictly following papercraft/references/paper-ui.md)
+     - Ink, not black (#4a3121); cream, not white (#efe0c2 / #f7f0e2)
+     - Pressed cardstock buttons (--cut, --edge, --contact, --cast), zero gloss
+     - Atlas neatline frames, warm paper fibre tile
+     ========================================================================== */
+  :root {
+    --ink: #4a3121;
+    --ink-soft: rgba(74, 49, 33, 0.78);
+    --ink-line: rgba(74, 49, 33, 0.35);
+    --page: #efe4cc;
+    --page-alt: #f6eedb;
+    --core: #fbf6ea;
+    --edge: #d3bfa0;
+    --surround: #cfc7ae;
+    --accent: #b3563a;       /* 暖陶土红，对比度 > 5.1:1 */
+    --accent-teal: #356b73;  /* 青瓷蓝绿 */
+    --accent-moss: #537a52;  /* 竹叶苔绿 */
+    --amber: #d4943a;
+    --cut: inset 1px 1px 0 rgba(251, 246, 234, 0.78), 0 0 0 1px rgba(74, 49, 33, 0.72), 1px 1px 0 1px rgba(74, 49, 33, 0.72);
+    --contact: 2px 3px 2px rgba(74, 49, 33, 0.38);
+    --cast: 8px 12px 20px rgba(74, 49, 33, 0.18);
+    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .35 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    background: var(--paper), var(--surround);
+    color: var(--ink);
+    font-family: Georgia, "Songti SC", "Noto Serif SC", "STSong", "PingFang SC", serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px;
+  }
+
+  /* 纸艺卡片基类 */
+  .paper-sheet {
+    position: relative;
+    background: var(--paper), var(--page);
+    border-radius: 3px 5px 4px 5px;
+    box-shadow: var(--cut), 2px 3px 0 var(--edge), var(--contact), var(--cast);
+  }
+  .paper-inset {
+    background: var(--paper), var(--page-alt);
+    border-radius: 3px 4px 3px 4px;
+    box-shadow: inset 1px 1px 0 rgba(251,246,234,0.8), 0 0 0 1px rgba(74,49,33,0.45), 2px 3px 5px rgba(74,49,33,0.14);
+  }
+
+  /* 纸艺按压按钮（严禁渐变、光泽和胶囊形状） */
+  .pbtn {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    background: var(--paper), var(--page-alt);
+    border: 0;
+    border-radius: 3px 4px 3px 5px;
+    padding: 8px 14px;
+    cursor: pointer;
+    box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), 4px 6px 10px rgba(74,49,33,0.14);
+    transition: transform 0.08s, box-shadow 0.08s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .pbtn:hover { transform: translateY(-1px); }
+  .pbtn:active {
+    transform: translate(1px, 2px);
+    box-shadow: var(--cut), 0 0 0 var(--edge), 1px 1px 1px rgba(74,49,33,0.42);
+  }
+  .pbtn.primary { background: var(--accent); color: var(--core); --edge: #833b25; }
+  .pbtn.moss { background: var(--accent-moss); color: var(--core); --edge: #395738; }
+  .pbtn.teal { background: var(--accent-teal); color: var(--core); --edge: #244a50; }
+  .pbtn.active-tab {
+    background: var(--ink);
+    color: var(--core);
+    --edge: #2c1c12;
+  }
+  .pbtn.done-tab:not(.active-tab) {
+    background: #d8e5c8;
+    color: #243e23;
+  }
+
+  /* 顶部导航卡纸条 */
+  .topbar {
+    width: 100%;
+    max-width: 1120px;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+  .brand-stamp {
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1.5px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 2px;
+    transform: rotate(-2deg);
+  }
+  .stage-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .top-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* 主书页舞台 */
+  .book-frame {
+    width: 100%;
+    max-width: 1120px;
+    overflow: hidden;
+    padding: 10px;
+  }
+  .atlas-inner {
+    border: 1.5px solid rgba(74, 49, 33, 0.65);
+    outline: 1px solid rgba(74, 49, 33, 0.3);
+    outline-offset: -5px;
+    background: var(--page-alt);
+    position: relative;
+  }
+  .stage-view { display: none; }
+  .stage-view.active { display: block; animation: sheetTurn 0.45s cubic-bezier(.22,1,.36,1); }
+  @keyframes sheetTurn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ========== 舞台 1: 3D Papercraft 立体书村落 ========== */
+  .rpg-wrap { position: relative; height: 570px; background: #d5dcc2; overflow: hidden; }
+  #rpg3d { width: 100%; height: 100%; cursor: pointer; }
+  .rpg-hud {
+    position: absolute;
+    top: 14px; left: 14px; right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .quest-card {
+    padding: 10px 14px;
+    max-width: 400px;
+    pointer-events: auto;
+  }
+  .quest-kicker {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+  .quest-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+  .quest-desc { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  .inv-strip {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    pointer-events: auto;
+  }
+  .inv-slot {
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: rgba(74,49,33,0.42);
+    border: 1.5px dashed rgba(74,49,33,0.35);
+    border-radius: 3px;
+  }
+  .inv-slot.got {
+    color: var(--ink);
+    background: #f5dfb0;
+    border: 1.5px solid var(--ink);
+  }
+  .rpg-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    font: italic 13px/1.3 Georgia, serif;
+    color: #fbf6ea;
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 4px rgba(58, 36, 18, 0.85);
+    pointer-events: none;
+  }
+
+  /* 纸艺滑入对话框 */
+  .dialogue-sheet {
+    position: absolute;
+    left: 22px; right: 22px; bottom: 18px;
+    padding: 14px 18px;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    z-index: 10;
+  }
+  .dialogue-sheet.show {
+    display: flex;
+    animation: slideSheet 0.45s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes slideSheet {
+    from { transform: translateY(90px) rotate(-1.5deg); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .cut-avatar {
+    width: 72px; height: 72px;
+    flex-shrink: 0;
+    background: var(--core);
+    border-radius: 3px;
+    box-shadow: var(--cut), 2px 3px 4px rgba(74,49,33,0.28);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cut-avatar svg { width: 64px; height: 64px; }
+  .dlg-body { flex: 1; }
+  .dlg-speaker { font-weight: 800; font-size: 14px; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 4px; }
+  .dlg-text { font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+
+  /* ========== 舞台 2: 3D 纸艺竹蜻蜓气动工坊 ========== */
+  .lab-grid { display: grid; grid-template-columns: 1.4fr 1fr; min-height: 610px; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  .lab-stage {
+    position: relative;
+    border-right: 1.5px solid var(--ink-line);
+    background: #d5dcc2;
+    display: flex;
+    flex-direction: column;
+  }
+  #lab3d { width: 100%; height: 470px; cursor: grab; }
+  #lab3d:active { cursor: grabbing; }
+
+  /* 纸艺手写物理记录卡（分龄显示 + 进阶版 ? 单位解释弹窗） */
+  .telemetry-card {
+    position: absolute;
+    top: 12px; left: 12px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 14px;
+    min-width: 248px;
+    max-width: 310px;
+    pointer-events: auto;
+    z-index: 6;
+  }
+  .tel-item { font-size: 11px; color: var(--ink-soft); letter-spacing: 0.04em; }
+  .tel-head { display: flex; align-items: center; gap: 4px; }
+  .tel-item strong {
+    display: block;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .tel-item.ok strong { color: #2f6b3c; }
+  .tel-item.warn strong { color: #a93226; }
+  .q-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: #f5dfb0;
+    color: var(--ink);
+    font-size: 10.5px;
+    font-weight: 900;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .q-btn:hover { background: var(--accent); color: var(--core); border-color: var(--accent); }
+  .unit-popover {
+    position: absolute;
+    top: 106%; left: 0;
+    width: 280px;
+    padding: 10px 12px;
+    display: none;
+    z-index: 20;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .unit-popover.show { display: block; animation: sheetTurn 0.2s ease; }
+  .unit-pop-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--ink-line);
+    padding-bottom: 4px;
+  }
+  .unit-pop-close {
+    border: none; background: transparent; color: var(--ink); font-weight: 900; cursor: pointer; font-size: 14px; padding: 0 2px;
+  }
+
+  /* 4 步跟着做引导条 + 亲手搓杆互动区 */
+  .craft-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .cstep {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    padding: 5px 4px;
+    border: 1.5px dashed rgba(74,49,33,0.35);
+    color: var(--ink-soft);
+    background: var(--core);
+  }
+  .cstep.done {
+    border-style: solid;
+    border-color: var(--accent-moss);
+    background: #dfe7cf;
+    color: #243e23;
+  }
+  .cstep.now {
+    border-style: solid;
+    border-color: var(--accent);
+    background: #f5dfb0;
+    color: var(--ink);
+  }
+  .rub-pad {
+    padding: 9px 11px;
+    border: 1.5px dashed var(--accent);
+    background: #fbf3de;
+    cursor: ew-resize;
+    touch-action: none;
+    position: relative;
+  }
+  .rub-pad-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .rub-track {
+    height: 18px;
+    background: var(--page);
+    border: 1.5px solid var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .rub-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #82a36e, #d4943a, #b3563a);
+    transition: width 0.08s;
+  }
+  .rub-hint {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    text-align: center;
+  }
+
+  .orbit-note {
+    position: absolute;
+    top: 12px; right: 12px;
+    font: italic 12px Georgia, serif;
+    background: rgba(239, 228, 204, 0.92);
+    padding: 4px 10px;
+    border: 1px solid rgba(74,49,33,0.45);
+    color: var(--ink);
+    pointer-events: none;
+  }
+
+  .npc-reaction {
+    margin: 10px 14px 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 98px;
+  }
+  .npc-reaction .cut-avatar { width: 58px; height: 58px; }
+  .npc-reaction .cut-avatar svg { width: 52px; height: 52px; }
+  .npc-reaction .msg-title { font-weight: 800; font-size: 13px; color: var(--accent); margin-bottom: 3px; }
+  .npc-reaction .msg-text { font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+
+  .lab-controls {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    background: var(--paper), var(--page);
+  }
+  .lab-controls h2 { margin: 0; font-size: 17px; letter-spacing: 0.06em; border-bottom: 1px dashed var(--ink-line); padding-bottom: 8px; }
+  .ctrl-group { padding: 9px 11px; }
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 12.5px;
+    margin-bottom: 7px;
+  }
+  .ctrl-label .val { font-style: italic; color: var(--accent); }
+  .seg-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg-btns.two { grid-template-columns: repeat(2, 1fr); }
+  .seg-btn {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--core);
+    border: 1.5px solid rgba(74,49,33,0.42);
+    border-radius: 3px;
+    padding: 7px 4px;
+    cursor: pointer;
+    box-shadow: 1px 2px 0 var(--edge);
+    transition: transform 0.08s;
+  }
+  .seg-btn.active {
+    background: var(--ink);
+    color: var(--core);
+    border-color: var(--ink);
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .tried-badges { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; }
+  .tried-chip {
+    padding: 2px 7px;
+    border: 1px dashed rgba(74,49,33,0.38);
+    color: rgba(74,49,33,0.5);
+  }
+  .tried-chip.unlocked {
+    border-style: solid;
+    border-color: var(--accent);
+    background: #f5dfb0;
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  /* ========== 舞台 3: 分龄纸艺原理页 + 3D 小风车 ========== */
+  .story-wrap { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 780px) { .principle-grid { grid-template-columns: 1fr; } }
+  .principle-card { padding: 14px; }
+  .principle-card .p-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--accent);
+    margin-bottom: 6px;
+  }
+  .principle-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .principle-card p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+
+  .pinwheel-box {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+    padding: 14px;
+    align-items: center;
+  }
+  @media (max-width: 780px) { .pinwheel-box { grid-template-columns: 1fr; } }
+  #pinwheel3d {
+    width: 100%;
+    height: 310px;
+    border: 1.5px solid rgba(74,49,33,0.55);
+    background: #d8dec4;
+  }
+  .pinwheel-ctrl h3 { margin: 0 0 8px; font-size: 17px; color: var(--accent-teal); }
+  .pinwheel-ctrl p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); }
+  .slider-wrap { padding: 10px 12px; margin-bottom: 12px; }
+  .slider-wrap input[type="range"] { width: 100%; accent-color: var(--accent-teal); margin-top: 8px; }
+  .compare-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .c-tag { padding: 9px 10px; font-size: 12.5px; line-height: 1.55; }
+  .c-tag strong { display: block; color: var(--accent); margin-bottom: 2px; }
+
+  /* ========== 舞台 4: 纸艺工程蓝图 & 硫酸纸 3D 透视仪 ========== */
+  .life-wrap { padding: 18px; }
+  .life-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px dashed var(--ink-line);
+    padding-bottom: 10px;
+  }
+  .life-header h2 { margin: 0; font-size: 18px; }
+  .life-progress {
+    font-style: italic;
+    font-weight: 800;
+    padding: 4px 12px;
+    border: 1.5px solid var(--ink);
+    background: #f5dfb0;
+    font-size: 13.5px;
+  }
+  .life-grid { display: grid; grid-template-columns: 1.1fr 1.2fr; gap: 16px; }
+  @media (max-width: 860px) { .life-grid { grid-template-columns: 1fr; } }
+  .appliance-list { display: flex; flex-direction: column; gap: 9px; }
+  .cat-header {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--accent-teal);
+    margin-top: 4px;
+  }
+  .app-card {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .app-card:hover { transform: translateX(3px); }
+  .app-card.active { background: var(--paper), #f5dfb0; border: 1.5px solid var(--ink); }
+  .app-name { font-weight: 800; font-size: 14px; }
+  .app-sub { font-size: 12px; color: var(--ink-soft); }
+  .app-status {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border: 1px dashed var(--ink-line);
+  }
+  .app-card.found .app-status {
+    background: var(--accent-moss);
+    color: var(--core);
+    border-style: solid;
+    border-color: var(--ink);
+  }
+
+  /* 硫酸纸工程透视板 */
+  .xray-panel {
+    background: #2c3e4c;
+    color: var(--core);
+    border-radius: 4px;
+    padding: 14px;
+    box-shadow: var(--cut), 2px 3px 0 #1b2833, var(--contact), var(--cast);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .xray-head { display: flex; justify-content: space-between; align-items: center; }
+  .xray-title { font-size: 12px; letter-spacing: 0.1em; color: #f5dfb0; font-weight: 800; }
+  .xray-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1px solid rgba(251,246,234,0.5);
+    color: #f5dfb0;
+  }
+  #xray3d {
+    width: 100%;
+    height: 235px;
+    border: 1.5px solid rgba(251,246,234,0.4);
+    background: #23323e;
+    cursor: grab;
+  }
+  .xray-info h3 { margin: 0 0 5px; font-size: 16px; color: var(--core); }
+  .xray-info p { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(251,246,234,0.88); }
+  .quiz-box {
+    border-top: 1px dashed rgba(251,246,234,0.35);
+    padding-top: 10px;
+    display: none;
+  }
+  .quiz-box.show { display: block; }
+  .quiz-q { font-size: 12.5px; font-weight: 700; color: #f7c96e; margin-bottom: 6px; }
+  .quiz-a { font-size: 12.5px; color: #c8ebc2; line-height: 1.55; display: none; margin-top: 6px; }
+  .quiz-a.show { display: block; }
+
+  .medal-banner {
+    margin-top: 14px;
+    padding: 14px 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border: 2px solid var(--accent);
+  }
+  .medal-banner.show { display: flex; animation: slideSheet 0.4s ease; }
+
+  .server-tip {
+    display: none;
+    max-width: 1120px;
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: #f5dfb0;
+    border: 2px solid var(--accent);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+</style>
+
+<!-- 使用 papercraft 官方测试版本 three@0.187.0 + 本地 papercraft/lib/ 引擎 -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+    "papercraft/": "./papercraft/"
+  }
+}
+</script>
+</head>
+<body>
+
+  <div class="server-tip" id="serverTip">
+    ⚠️ 检测到以 <code>file://</code> 本地方式打开，浏览器会拦截本地 ES 模块导入（<code>./papercraft/lib/</code>）。请在项目目录运行 <code>python3 -m http.server 8000</code> 后访问 <strong>http://localhost:8000</strong> 即可体验完整 Papercraft 立体纸艺世界！
+  </div>
+
+  <!-- 顶部纸艺导航条 -->
+  <header class="topbar paper-sheet">
+    <div class="brand">
+      <span id="brandTitle">救小猫 · 竹蜻蜓大冒险</span>
+      <span class="brand-stamp" id="brandStamp">PAPERCRAFT 立体纸艺版</span>
+    </div>
+    <nav class="stage-nav">
+      <button class="pbtn active-tab" data-stage="1" id="nav1">一 · 纸艺村落</button>
+      <button class="pbtn" data-stage="2" id="nav2">二 · 竹蜻蜓工坊</button>
+      <button class="pbtn" data-stage="3" id="nav3">三 · 原理与小风车</button>
+      <button class="pbtn" data-stage="4" id="nav4">四 · 旋转力蓝图</button>
+    </nav>
+    <div class="top-tools">
+      <button class="pbtn active-tab" id="modeKids">启蒙版 7-10岁</button>
+      <button class="pbtn" id="modePro">进阶版 11-15岁</button>
+      <button class="pbtn teal" id="langToggle">EN / 中文</button>
+      <button class="pbtn" id="voiceToggle">语音：关</button>
+      <button class="pbtn moss" id="soundToggle">纸声：开</button>
+    </div>
+  </header>
+
+  <!-- 主书页框 -->
+  <main class="book-frame paper-sheet">
+    <div class="atlas-inner">
+
+      <!-- ==================== 舞台 1: Papercraft 3D 村落 RPG ==================== -->
+      <section id="stage1" class="stage-view active">
+        <div class="rpg-wrap">
+          <div id="rpg3d"></div>
+
+          <div class="rpg-hud">
+            <div class="quest-card paper-sheet">
+              <div class="quest-kicker" id="questKicker">POP-UP STORYBOOK · 第一幕</div>
+              <div class="quest-title" id="questTitle">前往大橡树下，找小梅姐姐</div>
+              <div class="quest-desc" id="questDesc">用 WASD / 方向键，或点击彩印草地移动立体纸偶阿飞，看看大橡树顶发生了什么！</div>
+            </div>
+
+            <div class="inv-strip paper-sheet">
+              <div class="inv-slot" id="slot-bamboo">竹片</div>
+              <div class="inv-slot" id="slot-stick">圆木棍</div>
+              <div class="inv-slot" id="slot-knife">雕刻刀</div>
+              <button class="pbtn" id="btnRefold" style="padding:4px 9px; font-size:11.5px;">重播立体书折起</button>
+            </div>
+          </div>
+
+          <div class="rpg-hint" id="rpgHint">WASD / 方向键行走 · 点击彩印地面留下墨水环并前往</div>
+
+          <div class="dialogue-sheet paper-sheet" id="dialogueBox">
+            <div class="cut-avatar" id="dlgAvatar"></div>
+            <div class="dlg-body">
+              <div class="dlg-speaker" id="dlgSpeaker">小梅姐姐</div>
+              <div class="dlg-text" id="dlgText"></div>
+            </div>
+            <div id="dlgActions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 舞台 2: 3D 纸艺竹蜻蜓气动工坊 ==================== -->
+      <section id="stage2" class="stage-view">
+        <div class="lab-grid">
+          <div class="lab-stage">
+            <div id="lab3d"></div>
+
+            <div class="telemetry-card paper-sheet" id="telemetryCard">
+              <div class="tel-item">
+                <div class="tel-head">
+                  <span id="lblTelRpm">旋转快慢</span>
+                  <button class="q-btn" data-unit="rpm" style="display:none;" title="什么是 RPM？">?</button>
+                </div>
+                <strong id="telRpm">准备中</strong>
+              </div>
+              <div class="tel-item">
+                <div class="tel-head">
+                  <span id="lblTelWind">推风大小</span>
+                  <button class="q-btn" data-unit="wind" style="display:none;" title="什么是 m/s？">?</button>
+                </div>
+                <strong id="telWind">还没起风</strong>
+              </div>
+              <div class="tel-item" id="telLiftBox">
+                <div class="tel-head">
+                  <span id="lblTelLift">托举力气</span>
+                  <button class="q-btn" data-unit="lift" style="display:none;" title="什么是升力 L / 牛顿 N？">?</button>
+                </div>
+                <strong id="telLift">等搓动试飞</strong>
+              </div>
+              <div class="tel-item">
+                <div class="tel-head">
+                  <span id="lblTelAlt">飞了多高</span>
+                  <button class="q-btn" data-unit="alt" style="display:none;" title="高度单位 m">?</button>
+                </div>
+                <strong id="telAlt">在地面</strong>
+              </div>
+
+              <div class="unit-popover paper-sheet" id="unitPopover">
+                <div class="unit-pop-title">
+                  <span id="unitPopTitle">单位小百科</span>
+                  <button class="unit-pop-close" id="unitPopClose">×</button>
+                </div>
+                <div id="unitPopBody"></div>
+              </div>
+            </div>
+
+            <div class="orbit-note" id="orbitNote">拖拽鼠标可 360° 环视纸艺模型</div>
+
+            <div class="npc-reaction paper-sheet">
+              <div class="cut-avatar" id="labNpcAvatar"></div>
+              <div>
+                <div class="msg-title" id="labNpcTitle">小梅姐姐（纸艺工坊旁）</div>
+                <div class="msg-text" id="labNpcText">材料齐了！跟着右边 4 步动手做一只竹蜻蜓吧：① 裁纸翅 → ② 折斜角 → ③ 选方向 → ④ 亲手搓一搓起飞！</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <h2 id="labTitle">跟着做 · 纸艺竹蜻蜓动手工坊</h2>
+
+            <div class="craft-steps">
+              <div class="cstep now" id="cstep1">① 裁纸翅</div>
+              <div class="cstep" id="cstep2">② 折斜角</div>
+              <div class="cstep" id="cstep3">③ 选方向</div>
+              <div class="cstep" id="cstep4">④ 搓一搓飞</div>
+            </div>
+
+            <div class="ctrl-group paper-inset">
+              <div class="ctrl-label">
+                <span id="lblSize">1. 裁切纸翅大小（决定能带多重）</span>
+                <span class="val" id="valSize">标准中翅</span>
+              </div>
+              <div class="seg-btns" id="grpSize">
+                <button class="seg-btn" data-val="small" id="btnSizeSmall">迷你小翅</button>
+                <button class="seg-btn active" data-val="medium" id="btnSizeMed">标准中翅</button>
+                <button class="seg-btn" data-val="large" id="btnSizeLarge">宽大巨翅</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group paper-inset">
+              <div class="ctrl-label">
+                <span id="lblAngle">2. 动手折出翅膀斜角</span>
+                <span class="val" id="valAngle">0° 水平</span>
+              </div>
+              <div class="seg-btns" id="grpAngle">
+                <button class="seg-btn active" data-val="0" id="btnAng0">0° 水平</button>
+                <button class="seg-btn" data-val="25" id="btnAng25">25° 黄金斜角</button>
+                <button class="seg-btn" data-val="65" id="btnAng65">65° 太陡了</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group paper-inset">
+              <div class="ctrl-label">
+                <span id="lblDir">3. 双手搓动方向</span>
+                <span class="val" id="valDir">逆时针（反搓）</span>
+              </div>
+              <div class="seg-btns two" id="grpDir">
+                <button class="seg-btn active" data-val="ccw" id="btnDirCcw">↺ 逆时针搓</button>
+                <button class="seg-btn" data-val="cw" id="btnDirCw">↻ 顺时针搓</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group paper-inset">
+              <div class="ctrl-label">
+                <span id="lblSpeed">4. 搓动快慢（也可以在下面亲手搓！）</span>
+                <span class="val" id="valSpeed">中速搓动</span>
+              </div>
+              <div class="seg-btns" id="grpSpeed" style="margin-bottom:8px;">
+                <button class="seg-btn" data-val="slow" id="btnSpdSlow">慢慢搓</button>
+                <button class="seg-btn active" data-val="mid" id="btnSpdMid">用力搓</button>
+                <button class="seg-btn" data-val="fast" id="btnSpdFast">飞速狂搓</button>
+              </div>
+              <div class="rub-pad" id="rubPad">
+                <div class="rub-pad-head">
+                  <span id="rubPadTitle">✋ 亲手搓杆发射区</span>
+                  <span id="rubEnergyText">按住左右来回搓！</span>
+                </div>
+                <div class="rub-track"><div class="rub-fill" id="rubFill"></div></div>
+                <div class="rub-hint" id="rubHint">按住鼠标/手指在这里左右快速摩擦，蓄力后松手直接起飞！</div>
+              </div>
+            </div>
+
+            <div class="toggle-grid">
+              <label class="toggle-row paper-inset">
+                <span id="lblXrayToggle">风之透视镜</span>
+                <input type="checkbox" id="xrayWindToggle" checked />
+              </label>
+              <label class="toggle-row paper-inset">
+                <span id="lblSlowToggle">0.25x 慢动作</span>
+                <input type="checkbox" id="slowMoToggle" />
+              </label>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="pbtn primary" style="flex:1; font-size:14px;" id="btnLaunch">松手试飞！</button>
+              <button class="pbtn" id="btnResetLab">重置</button>
+              <button class="pbtn moss" id="btnNextStory" style="display:none; width:100%;">小猫安全着陆！进入原理与小风车 →</button>
+            </div>
+
+            <div class="tried-badges">
+              <span class="tried-chip" id="chip-drill">彩蛋：自动打洞机</span>
+              <span class="tried-chip" id="chip-flat">彩蛋：蚂蚁电风扇</span>
+              <span class="tried-chip" id="chip-steep">彩蛋：迎角失速</span>
+              <span class="tried-chip" id="chip-weak">彩蛋：带不动小鱼</span>
+              <span class="tried-chip" id="chip-flyaway">彩蛋：把猫带飞上天！</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 舞台 3: 分龄原理页 + 3D 纸艺小风车 ==================== -->
+      <section id="stage3" class="stage-view">
+        <div class="story-wrap">
+          <div class="principle-grid" id="principleContainer"></div>
+
+          <div class="pinwheel-box paper-inset">
+            <div id="pinwheel3d"></div>
+            <div class="pinwheel-ctrl">
+              <h3 id="pwTitle">能量互逆：从竹蜻蜓到纸艺小风车</h3>
+              <p id="pinwheelDesc"></p>
+
+              <div class="slider-wrap paper-sheet">
+                <div style="display:flex; justify-content:space-between; font-weight:800; font-size:13px;">
+                  <span id="pwWindLabel">自然风速</span>
+                  <span id="windValText" style="font-style:italic; color:var(--accent-teal);">3 级微风 · 发电 3.0 V</span>
+                </div>
+                <input type="range" id="windSlider" min="0" max="10" value="3" />
+              </div>
+
+              <div class="compare-tags">
+                <div class="c-tag paper-sheet" id="cmpCopter">
+                  <strong>竹蜻蜓（转动 → 推风）</strong>
+                  斜叶片旋转向下推空气<br/>升力托起自身与小鱼干
+                </div>
+                <div class="c-tag paper-sheet" id="cmpPinwheel">
+                  <strong>小风车（风吹 → 转动）</strong>
+                  自然风吹斜叶片高速转<br/>带动发电机点亮小纸灯
+                </div>
+              </div>
+
+              <button class="pbtn teal" style="width:100%;" id="btnToStage4">下一站：翻开生活旋转力工程蓝图 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 舞台 4: 纸艺工程蓝图 & 硫酸纸 3D 透视仪 ==================== -->
+      <section id="stage4" class="stage-view">
+        <div class="life-wrap">
+          <div class="life-header">
+            <div>
+              <h2 id="lifeTitle">生活旋转力大侦探 · 硫酸纸透视蓝图</h2>
+              <div id="lifeSub" style="font-size:12.5px; color:var(--ink-soft); margin-top:3px;">点击下方电器，在右侧半透明硫酸纸 3D 蓝图仪里 360° 观察它们的旋转扇叶与气流方向。</div>
+            </div>
+            <div class="life-progress" id="lifeProgress">已透视：0 / 5</div>
+          </div>
+
+          <div class="life-grid">
+            <div class="appliance-list">
+              <div class="cat-header" id="catAxial">一 · 轴流式风扇（风沿着转轴笔直推进）</div>
+              <div class="app-card paper-inset" data-id="exhaust">
+                <div>
+                  <div class="app-name" data-app-name="exhaust">厨房排风扇</div>
+                  <div class="app-sub" data-app-sub="exhaust">横置大号竹蜻蜓 · 将油烟笔直抽出窗外</div>
+                </div>
+                <span class="app-status">待透视</span>
+              </div>
+              <div class="app-card paper-inset" data-id="pc">
+                <div>
+                  <div class="app-name" data-app-name="pc">电脑 CPU 散热器</div>
+                  <div class="app-sub" data-app-sub="pc">高密斜扇叶 + 金属散热鳍片阵列</div>
+                </div>
+                <span class="app-status">待透视</span>
+              </div>
+
+              <div class="cat-header" id="catCentri" style="margin-top:6px;">二 · 离心 / 贯流式风轮（拐弯增压或均匀宽幅送风）</div>
+              <div class="app-card paper-inset" data-id="dryer">
+                <div>
+                  <div class="app-name" data-app-name="dryer">电吹风</div>
+                  <div class="app-sub" data-app-sub="dryer">高速微型叶轮 + 发热丝聚风喷口</div>
+                </div>
+                <span class="app-status">待透视</span>
+              </div>
+              <div class="app-card paper-inset" data-id="purifier">
+                <div>
+                  <div class="app-name" data-app-name="purifier">空气净化器</div>
+                  <div class="app-sub" data-app-sub="purifier">离心涡轮强力抽风穿透滤网</div>
+                </div>
+                <span class="app-status">待透视</span>
+              </div>
+              <div class="app-card paper-inset" data-id="ac">
+                <div>
+                  <div class="app-name" data-app-name="ac">挂壁空调</div>
+                  <div class="app-sub" data-app-sub="ac">长条贯流风轮静音送出宽幅冷风</div>
+                </div>
+                <span class="app-status">待透视</span>
+              </div>
+            </div>
+
+            <div class="xray-panel">
+              <div class="xray-head">
+                <div class="xray-title" id="xrayHeadTitle">TRACING-PAPER 3D 硫酸纸透视仪（可 360° 拖拽）</div>
+                <div class="xray-badge" id="xrayTypeBadge">等待选择</div>
+              </div>
+              <div id="xray3d"></div>
+              <div class="xray-info">
+                <h3 id="xrayName">点击左侧任意电器，透视内部纸艺扇叶</h3>
+                <p id="xrayDesc">生活里藏着 5 位“竹蜻蜓的现代亲戚”——既有沿轴直吹的轴流风扇，也有能产生高风压穿透滤网的离心涡轮与贯流风轮。</p>
+              </div>
+              <div class="quiz-box" id="quizBox">
+                <div class="quiz-q" id="quizQuestion"></div>
+                <button class="pbtn" style="padding:4px 10px; font-size:11.5px;" id="btnRevealAns">翻开工程解析</button>
+                <div class="quiz-a" id="quizAnswer"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="medal-banner paper-sheet" id="medalBanner">
+            <div>
+              <div id="medalTitle" style="font-size:17px; font-weight:800; color:var(--accent);">荣获【小小纸艺空气动力师】手工印章！</div>
+              <div id="medalSub" style="font-size:13px; color:var(--ink-soft); margin-top:2px;">从救下树上的小橘猫，到掌握升力与载重平衡，再到透视现代家电——你已经读懂了旋转叶片与空气的秘密！</div>
+            </div>
+            <button class="pbtn primary" id="btnRestart">合上书页 · 再玩一次</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+<script type="module">
+/* ============================================================================
+   PAPER SPEC (papercraft SKILL.md Section 3)
+   SUBJECT : Chinese springtime bamboo village pop-up book RPG ("Bamboo-Copter Rescue")
+   STOCK   : Warm cream watercolour cardstock (#efe4cc), matte dead-flat finish
+   PALETTE : ground #d8dec4, washA #bcc9a3, washB #e6dfc3, path #f2e7cc,
+             bamboo #537a52/#7a9c68, oak #6b8e57/#c9684b, slateRoof #4e6573,
+             wall #efe3cb, trunk #6d4b34, cat #d97a3c, hero #356b73/#d8a74a,
+             npc #c85c48, ink #4a3121
+   LIGHT   : Warm sunlit side key + frontal fill + PCSS soft coloured shadows + PaperPost tilt-shift macro lens
+   TYPES   : crossCard (oak, bamboo), boxFold (carpenter cottage), multi-card 3D paper figure (Afei, Xiaomei, Cat),
+             FlapSpring hinge opening, PaperSound noise flaps & footsteps
+   ============================================================================ */
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import * as P2 from "papercraft/lib/paperkit-2d.js";
+import {
+  paperTextures,
+  paperMaterial,
+  makeCard,
+  crossCard,
+  boxFold,
+  hinge,
+  paperLights,
+  enableSoftShadows,
+  PaperPost
+} from "papercraft/lib/paperkit-3d.js";
+import { PaperSound } from "papercraft/lib/paper-sound.js";
+
+/* ============================================================================
+   【人的创意核心区 — CREATIVE_SCRIPT】
+   全部故事台词、双轨科普、4 参数两阶段救猫吐槽与思考题均独立剥离在此
+   ============================================================================ */
+const CREATIVE_SCRIPT = {
+  npcName: "小梅姐姐",
+  rpgDialogues: {
+    intro: {
+      mood: "worried",
+      text: "阿飞快帮帮我！我的小橘猫爬到村口大橡树顶上下不来了！树干太滑爬不上去，你能做一只纸艺竹蜻蜓，挂上小鱼干飞上去，再把小猫稳稳吊回地面吗？",
+      btnLabel: "接取任务 · 收集材料"
+    },
+    needMore: {
+      mood: "worried",
+      text: "还差一点材料呢！快在彩印草地上集齐【竹片】【圆木棍】和【雕刻刀】三张立牌材料，我们就进工坊制作竹蜻蜓！",
+      btnLabel: "我继续去找"
+    },
+    readyToCraft: {
+      mood: "happy",
+      text: "三样材料全都齐啦！快进纸艺气动工坊，仔细调节叶片大小、迎角、方向和转速——记住，既要能升空，钓到猫后还要能缓慢安全降落哦！",
+      btnLabel: "翻页进入竹蜻蜓工坊 →"
+    }
+  },
+  labReactions: {
+    drill: {
+      mood: "laugh",
+      title: "小梅姐姐（捂脸爆笑）",
+      kids: "哇哈哈！你造了一台全自动打洞机，一头钻进草地里啦！逆时针反搓会把空气【往上推】，空气反过来把它死死按在地上——小猫在树上，不在地底下呀！",
+      pro: "产生反向负升力啦！逆时针旋转时斜叶片把空气向上加速，根据牛顿第三定律，空气施加向下的反作用力将其直接压入地面。请切换为顺时针搓动！"
+    },
+    flat: {
+      mood: "confused",
+      title: "小梅姐姐（歪头挠脑）",
+      kids: "它转得呼呼响，怎么一厘米都不离地呀？叶片 0° 完全是平的，根本推不动空气往下跑，倒像是在给草地上的蚂蚁吹电风扇！把翅膀折出斜角试试！",
+      pro: "0° 水平翼面迎角为零，旋转时无法对空气施加向下的动量偏转，升力 L = 0 N。请将迎角调至 25° 黄金区间！"
+    },
+    steep: {
+      mood: "confused",
+      title: "小梅姐姐（擦汗叹气）",
+      kids: "哎呀！65° 的翅膀竖得像一堵纸墙，空气全撞在侧面，阻力太大转都转不动就歪倒啦！把角度折温柔一点（25°）试试！",
+      pro: "触发空气动力学【失速（Stall）】！65° 迎角过大导致叶背气流严重分离、形成涡流，阻力 D 激增而升力暴跌。调回 25° 即可恢复层流附着！"
+    },
+    weak: {
+      mood: "laugh",
+      title: "小梅姐姐（指着树梢笑）",
+      kids: "哎哟，差一点点！叶片太小或者搓得太慢，承载力不够，连一条小鱼干都带不动，半路就摇摇晃晃掉下来啦！树上的小橘猫都在翻白眼咯！",
+      pro: "升力 L 小于初始载重（竹蜻蜓 + 小鱼干 = 0.18 N）！因为升力与叶片面积及转速平方正相关，请增大叶片到中翅或提高搓动转速！"
+    },
+    flyaway: {
+      mood: "worried",
+      title: "小梅姐姐（惊慌挥手大喊）",
+      kids: "救命啊！！快把我的猫放下来！！大叶片升力太猛啦，钓住小橘猫后非但没降落，反而直接把猫一起吊飞进云层里啦——你要把小橘送到月球去吗？！换【标准中翅】试试！",
+      pro: "升力严重过剩（L > 0.50 N 总重）！大叶片加高转速产生的升力甚至超过了“竹蜻蜓 + 小鱼 + 小猫”的总重力，合力仍向上，把猫直接带飞上天了！请改用【标准中翅】寻找平衡点。"
+    },
+    success: {
+      mood: "cheer",
+      title: "小梅姐姐（开心鼓掌）",
+      kids: "太棒啦！！竹蜻蜓先带着小鱼干飞上树梢，钓住小橘猫后，因为小猫增加了重量，旋转的翅膀就像降落伞一样托着它【缓慢、平稳地飘落】回草地啦！",
+      pro: "完美的两阶段力平衡！升空阶段 L(0.36 N) > G₁(0.18 N) 加速上升；钓猫后总重增至 G₂(0.50 N) > L(0.36 N)，持续旋转的叶片提供稳定向上升力阻尼，实现匀速安全缓降！"
+    }
+  },
+  principles: {
+    kids: [
+      { tag: "原理一 · 斜翼推风", title: "折出斜角的纸翅像小桨", text: "竹蜻蜓的叶片不是平的，而是斜着的小坡。顺时针高速旋转时，它像船桨划水一样把空气狠狠【往下推】。" },
+      { tag: "原理二 · 升力与载重平衡", title: "升空靠大于重力，缓降靠托举缓冲", text: "升力大于小鱼干重量就能飞上树；钓到小猫后总重变大，中叶片产生的升力刚好小于总重，就能像降落伞一样缓慢飘落；大叶片升力太猛反而会把猫带飞！" },
+      { tag: "原理三 · 千年中国智慧", title: "启发了现代直升机的古玩具", text: "1600 多年前晋代《抱朴子》就记载了竹蜻蜓，传到欧洲后启发科学家发明了现代直升机旋翼！" }
+    ],
+    pro: [
+      { tag: "主因 · 动量守恒与牛顿第三定律", title: "向下下洗气流 + 伯努利辅助", text: "具有合适迎角（约 20°~30°）的叶片高速旋转，将空气向下加速产生下洗气流（Downwash），由牛顿第三定律获得向上反作用力（主升力），翼型上下压差提供伯努利辅助。" },
+      { tag: "量化关系 · L ∝ A · C_L(α) · ω²", title: "迎角失速与两阶段载重平衡", text: "升力与叶片面积和转速平方正比：0° 无升力，65° 发生气流分离失速（Stall）。救援需满足 G₁(0.18N) < L < G₂(0.50N)，才能既成功升空、又在载猫后平稳缓降。" },
+      { tag: "航空史考据", title: "从葛洪《抱朴子》到乔治·凯利", text: "晋代葛洪《抱朴子》中的竹蜻蜓在 18 世纪传入欧洲，被“航空之父”乔治·凯利改造研究，成为现代直升机与螺旋桨空气动力学的起点。" }
+    ]
+  },
+  pinwheelDesc: {
+    kids: "刚刚是【我们用力转叶片 → 推动空气跑】。现在反过来，让【自然风去吹倾斜的纸叶片】，风就会推着小风车呼呼旋转，还能点亮旁边的纸灯笼！拉动风速滑块试试：",
+    pro: "流体机械具有可逆性：竹蜻蜓将机械能转为空气动能；风车/风力涡轮机则将流动空气动能转为叶轮机械能并驱动发电（功率 P ∝ v³）。拖动滑块观察转速与输出电压："
+  },
+  appliances: {
+    exhaust: {
+      name: "厨房排风扇",
+      sub: "横置大号竹蜻蜓 · 将油烟笔直抽出窗外",
+      typeBadge: "轴流式 Axial",
+      modelType: "axial",
+      color: "#52899e",
+      flowDir: "z",
+      speed: 0.14,
+      kids: "排风扇就像一只横着放的大竹蜻蜓！斜斜的扇叶高速旋转，把厨房里油腻的热空气沿转轴【笔直推出窗外】。",
+      pro: "典型【轴流式风扇】：气流进出均平行于旋转轴线，风量大、风压适中，最适合室内外低阻力大面积换气。",
+      quizQ: "反向思考：如果把排风扇的扇叶反着装，会发生什么？",
+      quizA: "风向彻底反转！本来要把油烟往外抽，结果变成把外面的风和灰尘往厨房里猛吹。"
+    },
+    pc: {
+      name: "电脑 CPU 散热器",
+      sub: "高密斜扇叶 + 金属散热鳍片阵列",
+      typeBadge: "轴流式 + 散热鳍片",
+      modelType: "pc",
+      color: "#c85c48",
+      flowDir: "z",
+      speed: 0.24,
+      kids: "电脑算题打游戏时芯片会发烫到 80℃！紧贴金属散热片的高密小风扇呼呼转，把滚烫的热空气吹走，不让电脑“发烧”。",
+      pro: "高静压【轴流散热风扇】配密集铝制散热鳍片：多叶片大倾角设计专门克服鳍片缝隙阻力，通过强制对流快速带走芯片热量。",
+      quizQ: "反向思考：为什么电脑风扇的叶片比普通电风扇密得多？",
+      quizA: "散热片缝隙极密、风阻很大，高密多叶片能提供更高【静压】，把空气硬生生“挤”过散热片！"
+    },
+    dryer: {
+      name: "电吹风",
+      sub: "高速微型叶轮 + 发热丝聚风喷口",
+      typeBadge: "高速风道叶轮",
+      modelType: "dryer",
+      color: "#d9823c",
+      flowDir: "x",
+      speed: 0.28,
+      kids: "电吹风尾部的迷你高速扇叶拼命吸进空气，吹过发红的电热丝，再从变窄的出风口【加速喷出】暖风吹干头发。",
+      pro: "微型高速叶轮配合渐缩风道：叶轮增压加速气流经电热丝加热，由连续性方程知出口变窄进一步提高出风流速。",
+      quizQ: "反向思考：为什么电吹风尾部的进风口绝不能被毛巾或头发堵住？",
+      quizA: "进风口一堵，扇叶吸不到空气带走热量，电热丝温度瞬间飙升，会触发过热保护甚至烧毁！"
+    },
+    purifier: {
+      name: "空气净化器",
+      sub: "离心涡轮强力抽风穿透滤网",
+      typeBadge: "离心涡轮 Centrifugal",
+      modelType: "centrifugal",
+      color: "#537a52",
+      flowDir: "up",
+      speed: 0.16,
+      kids: "净化器肚子里藏着圆鼓鼓的离心涡轮！它把四周灰尘空气强力吸过厚厚滤网洗干净，再从顶部把清新空气推出来。",
+      pro: "【离心式涡轮】：空气轴向进入叶轮中心后被离心力径向甩出增压，可产生极高风压，轻松穿透致密的 HEPA 滤网。",
+      quizQ: "反向思考：为什么净化器不用普通电风扇，而要用离心涡轮？",
+      quizA: "HEPA 滤网非常致密、阻力极大，普通电风扇风压不够根本吸不动，必须靠离心涡轮强力增压抽风！"
+    },
+    ac: {
+      name: "挂壁空调",
+      sub: "长条贯流风轮静音送出宽幅冷风",
+      typeBadge: "贯流风轮 Cross-flow",
+      modelType: "crossflow",
+      color: "#4d7fa3",
+      flowDir: "down",
+      speed: 0.13,
+      kids: "挂壁空调里藏着一根长长的滚筒式【贯流风轮】！它轻轻转动就能把整排冷气均匀、安静地吹向房间每个角落。",
+      pro: "【贯流式（横流）风轮】：细长圆柱形多翼叶轮，气流横向穿过叶轮两次，出风口宽广均匀、风速柔和且噪音极低。",
+      quizQ: "反向思考：挂壁空调为什么大多装在墙壁高处，而不是贴着地板？",
+      quizA: "冷空气密度大、比热空气重，吹出来会自动下沉！装在高处能让冷气自然沉降，形成全屋对流。"
+    }
+  }
+};
+
+/* ============================================================================
+   【世界专属纸艺配色板（春季竹林村，绝不照搬示例秋季色）】
+   ============================================================================ */
+const C = {
+  ground: "#d8dec4",
+  washA: "#bcc9a3",
+  washB: "#e6dfc3",
+  path: "#f2e7cc",
+  bamboo: "#537a52",
+  bambooLight: "#82a36e",
+  oakA: "#658c56",
+  oakB: "#89a565",
+  blossom: "#c9684b",
+  trunk: "#6d4b34",
+  roof: "#4e6573",
+  wall: "#efe3cb",
+  window: "#f5c45e",
+  stone: "#b4ab96",
+  cat: "#d97a3c",
+  heroTunic: "#356b73",
+  heroHat: "#d8a74a",
+  npcDress: "#c85c48",
+  ink: "#4a3121"
+};
+
+/* ============================================================================
+   【Papercraft 剪纸风 SVG 情绪立绘（多层剪纸投影 + 暗棕切边）】
+   ============================================================================ */
+function getPaperAvatarSvg(mood = "happy") {
+  const brows = {
+    worried: `<path d="M22 33 Q27 30 31 32" stroke="#4a3121" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M49 32 Q53 30 58 33" stroke="#4a3121" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    happy: `<path d="M22 31 Q27 28 32 31" stroke="#4a3121" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M48 31 Q53 28 58 31" stroke="#4a3121" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    laugh: `<path d="M22 32 Q27 27 32 32" stroke="#4a3121" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M48 32 Q53 27 58 32" stroke="#4a3121" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    confused: `<path d="M22 32 L32 31" stroke="#4a3121" stroke-width="2.2" stroke-linecap="round"/><path d="M48 29 Q53 26 58 30" stroke="#4a3121" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    cheer: `<path d="M21 29 Q27 25 32 29" stroke="#4a3121" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M48 29 Q53 25 59 29" stroke="#4a3121" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+  }[mood] || "";
+  const eyes = {
+    worried: `<circle cx="27" cy="40" r="3.4" fill="#4a3121"/><circle cx="53" cy="40" r="3.4" fill="#4a3121"/><circle cx="28" cy="39" r="1.1" fill="#fbf6ea"/><circle cx="54" cy="39" r="1.1" fill="#fbf6ea"/>`,
+    happy: `<circle cx="27" cy="40" r="3.6" fill="#4a3121"/><circle cx="53" cy="40" r="3.6" fill="#4a3121"/><circle cx="28" cy="38.8" r="1.2" fill="#fbf6ea"/><circle cx="54" cy="38.8" r="1.2" fill="#fbf6ea"/>`,
+    laugh: `<path d="M22 41 Q27 35 32 41" stroke="#4a3121" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M48 41 Q53 35 58 41" stroke="#4a3121" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    confused: `<circle cx="27" cy="40" r="3" fill="#4a3121"/><circle cx="53" cy="40" r="4" fill="#4a3121"/><circle cx="54.2" cy="38.6" r="1.2" fill="#fbf6ea"/>`,
+    cheer: `<path d="M22 40 Q27 34 32 40" stroke="#4a3121" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M48 40 Q53 34 58 40" stroke="#4a3121" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
+  }[mood] || "";
+  const mouth = {
+    worried: `<path d="M35 55 Q40 50 45 55" stroke="#a44432" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    happy: `<path d="M33 52 Q40 58 47 52" stroke="#a44432" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    laugh: `<path d="M31 50 Q40 61 49 50 Z" fill="#c85c48" stroke="#4a3121" stroke-width="1.6"/>`,
+    confused: `<path d="M35 54 Q38 51 41 54 Q44 57 47 53" stroke="#4a3121" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    cheer: `<path d="M30 49 Q40 62 50 49 Z" fill="#d97a3c" stroke="#4a3121" stroke-width="1.6"/>`
+  }[mood] || "";
+
+  return `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <g filter="drop-shadow(1px 2px 1.5px rgba(74,49,33,0.35))">
+      <circle cx="16" cy="24" r="10.5" fill="#593a27" stroke="#4a3121" stroke-width="1.4"/>
+      <circle cx="64" cy="24" r="10.5" fill="#593a27" stroke="#4a3121" stroke-width="1.4"/>
+      <circle cx="16" cy="24" r="3.8" fill="#c85c48"/>
+      <circle cx="64" cy="24" r="3.8" fill="#c85c48"/>
+      <circle cx="40" cy="42" r="23.5" fill="#f3dec1" stroke="#4a3121" stroke-width="1.6"/>
+      <path d="M16.5 40 C16.5 19, 63.5 19, 63.5 40 C57 29, 48 26, 40 28 C32 26, 23 29, 16.5 40 Z" fill="#593a27" stroke="#4a3121" stroke-width="1.2"/>
+      <ellipse cx="22" cy="47" rx="4.5" ry="2.6" fill="#e29a8c" opacity="0.65"/>
+      <ellipse cx="58" cy="47" rx="4.5" ry="2.6" fill="#e29a8c" opacity="0.65"/>
+      ${brows}${eyes}${mouth}
+    </g>
+  </svg>`;
+}
+
+/* ============================================================================
+   【全局纸张纤维纹理注入 UI + PaperSound 真实纸声引擎】
+   ============================================================================ */
+try {
+  const uiSheet = P2.paperSheet({ size: 256, color: "#efe4cc", seed: 19, fibres: 0.7, mottle: 0.04 });
+  document.documentElement.style.setProperty("--paper", `url(${uiSheet.toDataURL()})`);
+} catch (_) {}
+
+const paperSfx = new PaperSound();
+let soundEnabled = true;
+let voiceEnabled = false;
+let scienceMode = "kids";
+let currentStage = 1;
+const completedStages = new Set();
+
+function unlockPaperAudio() {
+  if (soundEnabled) paperSfx.unlock();
+}
+window.addEventListener("pointerdown", unlockPaperAudio, { once: true });
+window.addEventListener("keydown", unlockPaperAudio, { once: true });
+
+function playFlap(size = 0.45, up = true, seed = 1) {
+  if (!soundEnabled) return;
+  paperSfx.unlock();
+  paperSfx.flap({ size, up, seed });
+}
+function playStep(foot = 0) {
+  if (!soundEnabled) return;
+  paperSfx.step({ surface: "grass", foot, seed: 11 + foot });
+}
+let lang = "zh"; // "zh" | "en"
+
+const CREATIVE_SCRIPT_EN = {
+  npcName: "Xiaomei",
+  rpgDialogues: {
+    intro: {
+      mood: "worried",
+      text: "Afei, please help! My orange kitten climbed to the top of the giant oak tree and can't get down! Can you build a paper bamboo-copter with a dried fish to fly up and gently bring my cat down?",
+      btnLabel: "Accept Quest · Gather Materials"
+    },
+    needMore: {
+      mood: "worried",
+      text: "We still need a few more supplies! Collect the [Bamboo Strip], [Wooden Rod], and [Carving Knife] on the meadow so we can enter the workshop.",
+      btnLabel: "Keep Searching"
+    },
+    readyToCraft: {
+      mood: "happy",
+      text: "Awesome, you found everything! Step into the Papercraft Workshop and craft your bamboo-copter—remember, it must lift the fish up AND glide safely down once the cat grabs on!",
+      btnLabel: "Open Bamboo-Copter Workshop →"
+    }
+  },
+  labReactions: {
+    drill: {
+      mood: "laugh",
+      title: "Xiaomei (laughing out loud)",
+      kids: "Haha! You built an automatic ground-drilling machine! Spinning counter-clockwise pushes air UP, so the air shoves it straight into the dirt—my cat is in the TREE, not underground!",
+      pro: "Negative lift! Counter-clockwise spin accelerates air upward; by Newton's 3rd Law, air pushes the copter downward into the ground. Switch to clockwise spin!"
+    },
+    flat: {
+      mood: "confused",
+      title: "Xiaomei (scratching her head)",
+      kids: "It's spinning like crazy, so why isn't it lifting off? Flat 0° blades can't push air downward—it's just a tiny fan for the ants! Fold the blades to an angle!",
+      pro: "Zero Angle of Attack (0°): flat blades cannot deflect air downward, so Lift L = 0 N. Fold the blades to the 25° sweet spot!"
+    },
+    steep: {
+      mood: "confused",
+      title: "Xiaomei (wiping sweat)",
+      kids: "Whoa! At 65° the blades stand up like a wall! Air crashes into the sides and slows it right down. Try a gentler 25° angle!",
+      pro: "Aerodynamic Stall! At 65° the airflow separates violently behind the blade, causing drag D to spike and lift L to collapse. Dial back to 25°!"
+    },
+    weak: {
+      mood: "laugh",
+      title: "Xiaomei (pointing at the tree)",
+      kids: "So close! The tiny blades or slow spin aren't strong enough to carry even one dried fish—it tumbled halfway up, and my cat is rolling its eyes!",
+      pro: "Lift L ≤ initial load (0.18 N). Since lift scales with blade area and spin speed squared (ω²), try Medium blades or a faster spin!"
+    },
+    flyaway: {
+      mood: "worried",
+      title: "Xiaomei (waving in panic!)",
+      kids: "HELP!! Put my cat down!! Those giant blades have way too much lift—instead of gliding down, it's carrying my kitten straight into the clouds! Are you sending Orange to the MOON?! Try Medium blades!",
+      pro: "Excess lift (L > 0.50 N total weight)! Even with the cat aboard, net force points UP, lifting both copter and cat into the sky! Switch to Medium blades for balanced descent."
+    },
+    success: {
+      mood: "cheer",
+      title: "Xiaomei (cheering happily)",
+      kids: "Amazing!! It flew right up with the fish, and once my kitten grabbed on, the spinning blades acted like a parachute to glide her safely down to the grass!",
+      pro: "Perfect two-stage force balance! Ascent: L (0.36 N) > G₁ (0.18 N). Rescue descent: total load G₂ (0.50 N) > L (0.36 N), so spinning lift cushions a steady, gentle landing!"
+    }
+  },
+  principles: {
+    kids: [
+      { tag: "Secret 1 · Tilted Blades", title: "Slanted wings act like tiny paddles", text: "The blades aren't flat—they're tilted like little ramps. Spinning clockwise pushes air firmly DOWNWARD." },
+      { tag: "Secret 2 · Lift vs. Weight", title: "Fly up light, glide down gentle", text: "When lift beats the fish's weight, it flies up. When the cat grabs on, medium blades cushion a gentle landing—giant blades carry the cat away!" },
+      { tag: "Secret 3 · Ancient Invention", title: "1,600 years before modern helicopters", text: "Recorded in China over 1,600 years ago in the Baopuzi, the bamboo-copter later inspired European inventors of modern helicopters!" }
+    ],
+    pro: [
+      { tag: "Newton's 3rd Law & Momentum", title: "Downwash thrust + Bernoulli assist", text: "Tilted blades (20°–30° AoA) accelerate air downward (downwash); by Newton's 3rd Law, air exerts upward lift, assisted by Bernoulli pressure differences across the airfoil." },
+      { tag: "L ∝ A · C_L(α) · ω²", title: "Stall & two-stage load balance", text: "0° yields zero lift; 65° triggers flow separation (Stall). Safe rescue requires G₁ (0.18 N) < L < G₂ (0.50 N): lift off with the fish, then descend slowly with the cat." },
+      { tag: "Aviation History", title: "From Ge Hong's Baopuzi to George Cayley", text: "Described in Ge Hong's Baopuzi (~320 CE), the bamboo-copter reached 18th-century Europe and inspired aviation pioneer Sir George Cayley's rotorcraft studies." }
+    ]
+  },
+  pinwheelDesc: {
+    kids: "Before, WE spun the blades to push air. Now flip it around: let the WIND blow on tilted paper blades to spin the pinwheel and light up the paper lantern!",
+    pro: "Fluid machines are reversible: a bamboo-copter converts mechanical work into airflow, while a wind turbine converts airflow kinetic energy into rotation and electricity (P ∝ v³)."
+  },
+  appliances: {
+    exhaust: {
+      name: "Kitchen Exhaust Fan", sub: "Sideways bamboo-copter · pulls smoke straight out", typeBadge: "Axial Flow",
+      modelType: "axial", color: "#52899e", flowDir: "z", speed: 0.14,
+      kids: "Like a giant sideways bamboo-copter! Its tilted blades spin fast to push smoky kitchen air straight out the window.",
+      pro: "Classic Axial Fan: air enters and exits parallel to the rotation axis, delivering high airflow volume against low resistance.",
+      quizQ: "Think: What happens if you install the exhaust fan blades backwards?",
+      quizA: "The airflow reverses—instead of venting smoke outside, it blows outdoor air and dust right into your kitchen!"
+    },
+    pc: {
+      name: "PC CPU Cooler", sub: "Dense tilted blades + aluminum heatsink fins", typeBadge: "Axial + Heatsink",
+      modelType: "pc", color: "#c85c48", flowDir: "z", speed: 0.24,
+      kids: "Computer chips get super hot! This dense little fan blows fast air through metal fins so your PC never gets a fever.",
+      pro: "High-static-pressure Axial Cooler: densely packed pitched blades force air through tight heatsink fin gaps for rapid forced convection.",
+      quizQ: "Think: Why does a PC cooler have many more blades than a desk fan?",
+      quizA: "Tight metal fins create high air resistance; more blades generate higher static pressure to push air right through the narrow gaps!"
+    },
+    dryer: {
+      name: "Hair Dryer", sub: "High-speed micro impeller + heating coil", typeBadge: "Ducted Impeller",
+      modelType: "dryer", color: "#d9823c", flowDir: "x", speed: 0.28,
+      kids: "A tiny super-fast fan sucks air in from the back, pushes it past glowing heating wires, and shoots warm wind out the narrow nozzle!",
+      pro: "High-RPM ducted impeller + converging nozzle: air is pressurized, heated, and accelerated through the narrowing outlet (continuity equation).",
+      quizQ: "Think: Why must you never block the intake mesh at the back of a hair dryer?",
+      quizA: "Blocking intake starves the heating coils of cooling airflow, causing temperature to spike and trigger thermal shutoff or damage!"
+    },
+    purifier: {
+      name: "Air Purifier", sub: "Centrifugal turbine pulls air through HEPA filter", typeBadge: "Centrifugal Turbine",
+      modelType: "centrifugal", color: "#537a52", flowDir: "up", speed: 0.16,
+      kids: "Hidden inside is a round centrifugal turbine that sucks dusty air through thick filters and pushes clean air out the top!",
+      pro: "Centrifugal Impeller: draws air axially and flings it radially outward, generating the high pressure needed to pull air through dense HEPA filters.",
+      quizQ: "Think: Why do air purifiers use centrifugal turbines instead of regular desk fans?",
+      quizA: "HEPA filters are super dense with high resistance—regular fans lack the pressure to pull air through, while centrifugal turbines act like strong air pumps!"
+    },
+    ac: {
+      name: "Wall Air Conditioner", sub: "Long cross-flow drum blows wide gentle cool air", typeBadge: "Cross-flow Drum",
+      modelType: "crossflow", color: "#4d7fa3", flowDir: "down", speed: 0.13,
+      kids: "Inside sits a long roller-shaped fan drum! As it spins quietly, it sends a wide blanket of cool air evenly across the room.",
+      pro: "Cross-flow (Tangential) Drum Fan: air passes transversely across the long multi-blade cylinder twice, producing wide, uniform, whisper-quiet airflow.",
+      quizQ: "Think: Why are wall ACs mounted high near the ceiling instead of near the floor?",
+      quizA: "Cool air is denser and heavier than warm air, so it naturally sinks downward—mounting high creates smooth natural convection across the room!"
+    }
+  }
+};
+
+const UNIT_HELP = {
+  zh: {
+    rpm: { title: "RPM（每分钟转数）", body: "Revolutions Per Minute，表示叶片 1 分钟转多少圈。比如 1850 RPM 意味着每秒钟转大约 31 圈——转速越快，升力越大（升力与转速的平方成正比）！" },
+    wind: { title: "m/s（米每秒 · 下洗风速）", body: "表示叶片把空气往下推的速度。3 m/s 像温和的微风，6 m/s 像 4 级和风，8 m/s 以上就能呼呼吹动树枝啦！" },
+    lift: { title: "L / G 与牛顿（N）", body: "L 代表向上的【升力】，G 代表向下的【载重（重力）】，单位都是牛顿（N）。1 N 约等于手托 2 个鸡蛋的力！竹蜻蜓+小鱼重 0.18 N，加上小猫后重 0.50 N。" },
+    alt: { title: "m（米 · 飞行高度）", body: "以米为单位记录竹蜻蜓飞离地面的高度。大橡树树梢高约 9.8 米（相当于 3 层楼高）！" }
+  },
+  en: {
+    rpm: { title: "RPM (Revolutions Per Minute)", body: "How many full spins the blades make in 1 minute. 1,850 RPM means ~31 spins every single second! Lift grows with the square of spin speed." },
+    wind: { title: "m/s (Meters per Second)", body: "Speed of the downward air stream (downwash). 3 m/s feels like a gentle breeze; 8 m/s is strong enough to sway tree branches!" },
+    lift: { title: "Lift (L), Load (G) & Newtons (N)", body: "L is upward Lift, G is downward Weight, measured in Newtons (N). 1 N ≈ the weight of a small apple! Copter + fish = 0.18 N; with the cat = 0.50 N." },
+    alt: { title: "m (Meters · Altitude)", body: "Height above the meadow in meters. The top of the giant oak tree is about 9.8 meters high (around 3 stories tall)!" }
+  }
+};
+
+const UI_I18N = {
+  zh: {
+    brandTitle: "救小猫 · 竹蜻蜓大冒险", brandStamp: "PAPERCRAFT 立体纸艺版",
+    nav1: "一 · 纸艺村落", nav2: "二 · 竹蜻蜓工坊", nav3: "三 · 原理与小风车", nav4: "四 · 旋转力蓝图",
+    modeKids: "启蒙版 7-10岁", modePro: "进阶版 11-15岁", langToggle: "EN / 中文",
+    voiceOn: "语音：开", voiceOff: "语音：关", soundOn: "纸声：开", soundOff: "纸声：关",
+    slotBamboo: "竹片", slotStick: "圆木棍", slotKnife: "雕刻刀", btnRefold: "重播立体书折起",
+    rpgHint: "WASD / 方向键行走 · 点击彩印地面留下墨水环并前往",
+    orbitNote: "拖拽鼠标可 360° 环视纸艺模型",
+    labTitle: "跟着做 · 纸艺竹蜻蜓动手工坊",
+    cstep1: "① 裁纸翅", cstep2: "② 折斜角", cstep3: "③ 选方向", cstep4: "④ 搓一搓飞",
+    lblSize: "1. 裁切纸翅大小（决定能带多重）", lblAngle: "2. 动手折出翅膀斜角",
+    lblDir: "3. 双手搓动方向", lblSpeed: "4. 搓动快慢（也可以在下面亲手搓！）",
+    sizeMap: { small: "迷你小翅", medium: "标准中翅", large: "宽大巨翅" },
+    angleMap: { 0: "0° 水平", 25: "25° 黄金斜角", 65: "65° 失速陡角" },
+    dirMap: { ccw: "逆时针（反搓）", cw: "顺时针（正搓）" },
+    spdMap: { slow: "慢慢搓", mid: "用力搓", fast: "飞速狂搓" },
+    rubPadTitle: "✋ 亲手搓杆发射区", rubIdle: "按住左右来回搓！",
+    rubHint: "按住鼠标/手指在这里左右快速摩擦，蓄力后松手直接起飞！",
+    lblXrayToggle: "风之透视镜", lblSlowToggle: "0.25x 慢动作",
+    btnLaunch: "松手试飞！", btnResetLab: "重置",
+    btnNextStory: "小猫安全着陆！进入原理与小风车 →",
+    chips: { drill: "彩蛋：自动打洞机", flat: "彩蛋：蚂蚁电风扇", steep: "彩蛋：迎角失速", weak: "彩蛋：带不动小鱼", flyaway: "彩蛋：把猫带飞上天！" },
+    pwTitle: "能量互逆：从竹蜻蜓到纸艺小风车", pwWindLabel: "自然风速",
+    cmpCopter: "<strong>竹蜻蜓（转动 → 推风）</strong>斜叶片旋转向下推空气<br/>升力托起自身与小鱼干",
+    cmpPinwheel: "<strong>小风车（风吹 → 转动）</strong>自然风吹斜叶片高速转<br/>带动发电机点亮小纸灯",
+    btnToStage4: "下一站：翻开生活旋转力工程蓝图 →",
+    lifeTitle: "生活旋转力大侦探 · 硫酸纸透视蓝图",
+    lifeSub: "点击下方电器，在右侧半透明硫酸纸 3D 蓝图仪里 360° 观察它们的旋转扇叶与气流方向。",
+    catAxial: "一 · 轴流式风扇（风沿着转轴笔直推进）",
+    catCentri: "二 · 离心 / 贯流式风轮（拐弯增压或均匀宽幅送风）",
+    xrayHeadTitle: "TRACING-PAPER 3D 硫酸纸透视仪（可 360° 拖拽）",
+    statusTodo: "待透视", statusDone: "已透视", btnRevealAns: "翻开工程解析",
+    medalTitle: "荣获【小小纸艺空气动力师】手工印章！",
+    medalSub: "从救下树上的小橘猫，到掌握升力与载重平衡，再到透视现代家电——你已经读懂了旋转叶片与空气的秘密！",
+    btnRestart: "合上书页 · 再玩一次"
+  },
+  en: {
+    brandTitle: "Save the Cat · Bamboo-Copter RPG", brandStamp: "PAPERCRAFT EDITION",
+    nav1: "1. Paper Village", nav2: "2. Copter Workshop", nav3: "3. Science & Pinwheel", nav4: "4. Daily Blueprints",
+    modeKids: "Kids (7–10)", modePro: "Pro (11–15)", langToggle: "中文 / EN",
+    voiceOn: "Voice: ON", voiceOff: "Voice: OFF", soundOn: "Paper SFX: ON", soundOff: "Paper SFX: OFF",
+    slotBamboo: "Bamboo", slotStick: "Rod", slotKnife: "Knife", btnRefold: "Replay Pop-Up Fold",
+    rpgHint: "WASD / Arrows to walk · Click the printed meadow to walk there",
+    orbitNote: "Drag to orbit 360° around the paper model",
+    labTitle: "Hands-On · Paper Bamboo-Copter Workshop",
+    cstep1: "① Cut Wings", cstep2: "② Fold Angle", cstep3: "③ Spin Dir", cstep4: "④ Rub & Fly!",
+    lblSize: "1. Cut Wing Size (Controls Carrying Power)", lblAngle: "2. Fold Wing Tilt Angle",
+    lblDir: "3. Hand Spin Direction", lblSpeed: "4. Spin Speed (or Rub the Rod Below!)",
+    sizeMap: { small: "Tiny Wings", medium: "Medium Wings", large: "Giant Wings" },
+    angleMap: { 0: "0° Flat", 25: "25° Sweet Spot", 65: "65° Too Steep" },
+    dirMap: { ccw: "↺ Counter-CW", cw: "↻ Clockwise" },
+    spdMap: { slow: "Gentle", mid: "Strong", fast: "Turbo Spin" },
+    rubPadTitle: "✋ Hands-On Rod Rubbing Pad", rubIdle: "Drag left & right to spin!",
+    rubHint: "Hold & rub left/right rapidly to charge spin speed—release to launch!",
+    lblXrayToggle: "Wind X-Ray", lblSlowToggle: "0.25x Slow-Mo",
+    btnLaunch: "Launch Copter!", btnResetLab: "Reset",
+    btnNextStory: "Cat Rescued! Explore Science & Pinwheel →",
+    chips: { drill: "Easter Egg: Ground Drill", flat: "Easter Egg: Ant Fan", steep: "Easter Egg: Stall", weak: "Easter Egg: Too Weak", flyaway: "Easter Egg: Cat to the Moon!" },
+    pwTitle: "Reversible Energy: Copter to Paper Pinwheel", pwWindLabel: "Wind Speed",
+    cmpCopter: "<strong>Bamboo-Copter (Spin → Wind)</strong>Spinning blades push air down<br/>Lift carries the fish skyward",
+    cmpPinwheel: "<strong>Pinwheel (Wind → Spin)</strong>Flowing wind spins tilted blades<br/>Generates power to light the lantern",
+    btnToStage4: "Next: Open Everyday Rotating-Blade Blueprints →",
+    lifeTitle: "Everyday Spin Detective · Tracing-Paper Blueprints",
+    lifeSub: "Click an appliance to inspect its 3D rotating blades and airflow through translucent tracing paper.",
+    catAxial: "I. Axial Fans (Air Flows Straight Along the Spin Axis)",
+    catCentri: "II. Centrifugal / Cross-Flow (High Pressure or Wide Gentle Flow)",
+    xrayHeadTitle: "TRACING-PAPER 3D INSPECTOR (Drag 360°)",
+    statusTodo: "Inspect", statusDone: "Inspected", btnRevealAns: "Reveal Engineering Note",
+    medalTitle: "Awarded: Junior Paper Aerodynamics Engineer!",
+    medalSub: "From rescuing a kitten and balancing lift vs. weight to X-raying home appliances—you've mastered rotating blades!",
+    btnRestart: "Close Book · Play Again"
+  }
+};
+
+function getScript() { return lang === "zh" ? CREATIVE_SCRIPT : CREATIVE_SCRIPT_EN; }
+
+let preferredZhVoice = null;
+let preferredEnVoice = null;
+function pickBestVoice(targetLang) {
+  if (!("speechSynthesis" in window)) return null;
+  const re = targetLang === "zh" ? /zh|cmn|chinese/i : /^en/i;
+  const voices = window.speechSynthesis.getVoices().filter(v => re.test(v.lang));
+  if (!voices.length) return null;
+  const rank = (v) => {
+    const n = v.name.toLowerCase();
+    if (n.includes("natural") || n.includes("neural") || n.includes("xiaoxiao") || n.includes("samantha") || n.includes("aria")) return 100;
+    if (n.includes("enhanced") || n.includes("premium") || n.includes("tingting") || n.includes("meijia")) return 80;
+    if (n.includes("google") || n.includes("siri")) return 70;
+    return 10;
+  };
+  voices.sort((a, b) => rank(b) - rank(a));
+  return voices[0];
+}
+if ("speechSynthesis" in window) {
+  preferredZhVoice = pickBestVoice("zh");
+  preferredEnVoice = pickBestVoice("en");
+  window.speechSynthesis.onvoiceschanged = () => {
+    preferredZhVoice = pickBestVoice("zh");
+    preferredEnVoice = pickBestVoice("en");
+  };
+}
+function speakText(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[【】\[\]→✋]/g, " ");
+  const u = new SpeechSynthesisUtterance(clean);
+  const v = lang === "zh" ? (preferredZhVoice || pickBestVoice("zh")) : (preferredEnVoice || pickBestVoice("en"));
+  if (v) u.voice = v;
+  u.lang = lang === "zh" ? "zh-CN" : "en-US";
+  u.rate = 0.98;
+  u.pitch = 1.06;
+  window.speechSynthesis.speak(u);
+}
+
+/* ============================================================================
+   【舞台 1：正宗 Papercraft 3D 立体书竹林村落 RPG】
+   使用 paperkit-3d.js 的纸张材质、PCSS 彩色软阴影、PaperPost 移轴微距镜头、
+   crossCard 十字插片树、boxFold 折纸木屋、FlapSpring 铰链弹起动画！
+   ============================================================================ */
+const rpgEl = document.getElementById("rpg3d");
+const rpgScene = new THREE.Scene();
+rpgScene.background = new THREE.Color(C.ground);
+
+const rpgCamera = new THREE.PerspectiveCamera(27, rpgEl.clientWidth / 570, 4, 300);
+rpgCamera.position.set(2, 42, 44);
+rpgCamera.lookAt(2, 1.5, -2);
+
+const rpgRenderer = new THREE.WebGLRenderer({ antialias: false });
+rpgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+rpgRenderer.setSize(rpgEl.clientWidth, 570);
+rpgRenderer.shadowMap.enabled = true;
+rpgRenderer.shadowMap.type = THREE.BasicShadowMap; // paperkit PCSS 软阴影补丁接管 BasicShadowMap
+rpgEl.appendChild(rpgRenderer.domElement);
+
+const rpgPaper = paperTextures(rpgRenderer, { color: "#f6efe0", seed: 11, unitsPerTile: 6, fibres: 0.9, mottle: 0.05 });
+const rpgLights = paperLights(rpgScene, {
+  key: "#ffe0b8", keyIntensity: 3.05, keyDir: [-0.75, 0.92, 0.55],
+  fill: "#f3e3c8", fillIntensity: 0.95, fillDir: [0.45, 0.5, 1.0],
+  sky: "#fff3de", ground: "#a8b38c", skyIntensity: 0.45,
+  target: new THREE.Vector3(2, 0, -2), shadowExtent: 34, distance: 45, mapSize: 2048
+});
+enableSoftShadows(rpgLights.key, { softness: 0.25, maxPenumbra: 1.25 });
+
+const rpgPost = new PaperPost(rpgRenderer, rpgScene, rpgCamera, {
+  haze: "#dce4cc",
+  hazeStart: 58,
+  hazeEnd: 115,
+  vignette: 0.16
+});
+
+// 彩印水彩地面（手绘撕纸小路 + 竹苔水彩晕染 + 碎草点缀）
+function buildPrintedGround(paper) {
+  const W = 1280, H = 960;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const r = P2.rng(42);
+
+  g.fillStyle = C.ground;
+  g.fillRect(0, 0, W, H);
+
+  // 水彩晕染斑块
+  for (let i = 0; i < 38; i++) {
+    const x = r() * W, y = r() * H, rad = 90 + r() * 190;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, P2.rgba(i % 2 ? C.washA : C.washB, 0.32));
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+  }
+
+  // 弯曲撕纸羊皮小路（穿过村落与大橡树）
+  const pathPts = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40;
+    const px = 40 + t * (W - 80);
+    const py = H * 0.56 + Math.sin(t * Math.PI * 2.2) * 95 + Math.cos(t * Math.PI * 4.1) * 28;
+    pathPts.push([px, py]);
+  }
+  g.save();
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = P2.rgba("#9ca87d", 0.35); g.lineWidth = 104;
+  g.beginPath(); pathPts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+  g.strokeStyle = C.path; g.lineWidth = 84;
+  g.beginPath(); pathPts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+  g.strokeStyle = P2.rgba("#fbf4e2", 0.55); g.lineWidth = 42;
+  g.beginPath(); pathPts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+  g.restore();
+
+  // 草地碎草笔触与小花
+  for (let i = 0; i < 320; i++) {
+    const x = r() * W, y = r() * H;
+    if (r() < 0.82) {
+      g.strokeStyle = P2.rgba(r() < 0.5 ? "#698252" : "#879d66", 0.65);
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y - 6 - r() * 7); g.stroke();
+    } else {
+      g.fillStyle = r() < 0.5 ? "#fbf4e2" : C.blossom;
+      g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mat = paperMaterial({ map: tex, normalMap: paper.normal, normalScale: 0.35 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(88, 66), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+const groundMesh = buildPrintedGround(rpgPaper);
+rpgScene.add(groundMesh);
+
+// 收集所有铰链，实现“立体书从平铺弹起”的标志性 Papercraft 动效！
+const hinges = [];
+function addPopup(node, x, z, { yaw = 0, delay = 0, size = 0.5 } = {}) {
+  const h = hinge(node, { at: new THREE.Vector3(x, 0, z), yaw, open: 0, delay, size });
+  rpgScene.add(h.group);
+  hinges.push(h);
+  return h;
+}
+function makeCirclePts(n, r) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    return [Math.cos(a) * r, Math.sin(a) * r + r];
+  });
+}
+
+// 1. 十字插片大橡树（带多层剪纸叶簇 + 暖红小花对比色）
+function makeOakTree(scale = 1, seed = 10) {
+  const r = P2.rng(seed);
+  const h = 11.5 * scale, w = 9.4 * scale;
+  const pts = P2.roughen(P2.shape.radial(r, {
+    cx: 0, cy: h * 0.65, rx: w * 0.5, ry: h * 0.36, lobes: 9, depth: 0.15, wobble: 0.05,
+    stalk: { w: w * 0.24, base: 0 }
+  }), r);
+  const paint = (P) => {
+    const { g, box, U } = P;
+    P.fill(C.oakA);
+    // 树干和分叉层
+    P.layer(() => {
+      g.fillStyle = C.trunk;
+      const cx = (box.x0 + box.x1) / 2;
+      g.fillRect(cx - box.w * 0.13, box.y0, box.w * 0.26, box.h * 0.42);
+      P2.fillLimb(g, cx, box.y0 + box.h * 0.34, cx - box.w * 0.1, box.y0 + box.h * 0.52, cx - box.w * 0.24, box.y0 + box.h * 0.65, U * 0.08, U * 0.025);
+      P2.fillLimb(g, cx, box.y0 + box.h * 0.36, cx + box.w * 0.1, box.y0 + box.h * 0.54, cx + box.w * 0.25, box.y0 + box.h * 0.66, U * 0.08, U * 0.025);
+    });
+    // 浅绿叶片拼贴层
+    P.layer(() => {
+      g.fillStyle = C.oakB;
+      for (let i = 0; i < 18; i++) {
+        const lx = box.x0 + box.w * (0.18 + P.r() * 0.64);
+        const ly = box.y0 + box.h * (0.38 + P.r() * 0.52);
+        P2.fillLeaf(g, lx, ly, U * 0.17, (P.r() - 0.5) * 2.2, 0.42);
+      }
+    });
+    // 暖珊瑚对比色花果点缀（law 7: contrasting accent）
+    P.layer(() => {
+      g.fillStyle = C.blossom;
+      for (let i = 0; i < 9; i++) {
+        const lx = box.x0 + box.w * (0.22 + P.r() * 0.56);
+        const ly = box.y0 + box.h * (0.44 + P.r() * 0.44);
+        P2.fillLeaf(g, lx, ly, U * 0.11, P.r() * 3.14, 0.48);
+      }
+    });
+    P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
+  };
+  return crossCard(pts, { paint, paper: rpgPaper, seed, thickness: 0.14, ink: C.ink, pxPerUnit: 42 });
+}
+
+// 2. 十字插片修长翠竹丛
+function makeBambooClump(seed = 20, h = 8.5) {
+  const r = P2.rng(seed);
+  const pts = P2.fromDrawing((g) => {
+    P2.draw2.rect(g, -0.38, 0, 0.16, 1.75, 0.04);
+    P2.draw2.rect(g, -0.06, 0, 0.18, 2.0, 0.04);
+    P2.draw2.rect(g, 0.26, 0, 0.15, 1.6, 0.04);
+    P2.draw2.ell(g, -0.45, 1.5, 0.36, 0.2);
+    P2.draw2.ell(g, 0.06, 1.85, 0.45, 0.24);
+    P2.draw2.ell(g, 0.45, 1.35, 0.34, 0.18);
+  }, { w: 2.2, h: 2.2, name: "bamboo" }).map(([x, y]) => [x * (h * 0.26), y * (h * 0.5)]);
+  const paint = (P) => {
+    const { g, box, U } = P;
+    P.fill(C.bamboo);
+    P.layer(() => {
+      g.fillStyle = C.bambooLight;
+      for (let i = 0; i < 12; i++) {
+        P2.fillLeaf(g, box.x0 + box.w * (0.15 + P.r() * 0.7), box.y0 + box.h * (0.45 + P.r() * 0.48), U * 0.22, (P.r() - 0.5) * 1.4, 0.32);
+      }
+    });
+    P.marks("stripe", { color: P2.shade(C.bamboo, -0.35), alpha: 0.45, size: 0.06 });
+  };
+  return crossCard(pts, { paint, paper: rpgPaper, seed, thickness: 0.1, ink: C.ink, pxPerUnit: 38 });
+}
+
+// 3. 折纸体积木工小屋（boxFold — law 1: 建筑必须是折叠立体盒，绝不做扁平立牌）
+function makeCarpenterHouse() {
+  const wallPaint = (P) => {
+    const { g, box } = P;
+    P.fill(C.wall);
+    P.marks("brick", { color: P2.shade(C.wall, -0.2), alpha: 0.35, size: 0.11 });
+    P.layer(() => {
+      g.fillStyle = C.trunk;
+      g.fillRect(box.x0, box.y0, box.w, box.h * 0.14);
+      g.fillStyle = C.window;
+      g.fillRect(box.x0 + box.w * 0.56, box.y0 + box.h * 0.38, box.w * 0.24, box.h * 0.26);
+      g.strokeStyle = C.ink; g.lineWidth = 4;
+      g.strokeRect(box.x0 + box.w * 0.56, box.y0 + box.h * 0.38, box.w * 0.24, box.h * 0.26);
+      g.fillStyle = C.heroTunic;
+      g.fillRect(box.x0 + box.w * 0.18, box.y0, box.w * 0.22, box.h * 0.52);
+    });
+  };
+  const roofPaint = (P) => {
+    P.fill(C.roof);
+    P.marks("scallop", { color: P2.shade(C.roof, -0.32), alpha: 0.55, size: 0.13 });
+    P.innerShade(C.ink, { alpha: 0.25, blurPx: 6 });
+  };
+  return boxFold({
+    w: 5.4, d: 4.2, wallH: 3.4, roofH: 2.3, overhang: 0.38,
+    paper: rpgPaper, seed: 77, ink: C.ink,
+    paints: { front: wallPaint, gable: wallPaint, roof: roofPaint }
+  });
+}
+
+// 4. 分层卡纸灌木与石块
+function makePaperBush(seed = 31, w = 3.6) {
+  const r = P2.rng(seed);
+  const pts = P2.roughen(P2.shape.mound(r, { w, h: w * 0.58, lobes: 7, depth: 0.14 }), r);
+  const paint = (P) => {
+    const { g, box, U } = P;
+    P.fill(C.oakA);
+    P.layer(() => {
+      g.fillStyle = C.oakB;
+      for (let i = 0; i < 8; i++) P2.fillLeaf(g, box.x0 + box.w * (0.18 + P.r() * 0.64), box.y0 + box.h * (0.25 + P.r() * 0.55), U * 0.26, (P.r() - 0.5) * 1.8, 0.45);
+    });
+    P.innerShade(C.ink, { alpha: 0.25, blurPx: 5 });
+  };
+  return makeCard(pts, { paint, paper: rpgPaper, seed, thickness: 0.09, ink: C.ink, pxPerUnit: 40 });
+}
+
+// 5. 正宗 Papercraft T型分层立体纸偶（严格遵循 mechanisms.md Section 12：前中后分层无穿插 + 真实肩/髋枢轴）
+function makePaperDoll({ tunic, apron = null, hatColor = null, twinBuns = false, hairColor = "#563826", seed = 50 }) {
+  const D = P2.draw2;
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  root.scale.setScalar(1.38);
+
+  const PROFILE = -Math.PI / 2;
+  const T = 0.05, GAP = 0.03, SIDE = 0.015;
+  const plain = (c) => (P) => {
+    P.gradient(P2.shade(c, 0.08), P2.shade(c, -0.1), 0.5);
+    P.innerShade(P2.shade(c, -0.45), { alpha: 0.22, blurPx: 6 });
+  };
+  const ext = ([pts]) => pts.reduce((e, [x, y]) => ({
+    x0: Math.min(e.x0, x), x1: Math.max(e.x1, x), y0: Math.min(e.y0, y), y1: Math.max(e.y1, y)
+  }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
+  const behind = (piece, z0) => z0 - T / 2 - GAP - ext(piece).x1;
+  const card = ([pts, paint], s, { x = 0, y = 0, z = 0, ry = 0, parent = body, back = "mirror" } = {}) => {
+    const m = makeCard(pts, { paint, paper: rpgPaper, thickness: T, edgeWidth: 0.035, pxPerUnit: 72, seed: s, back, folds: [], ink: C.ink });
+    m.position.set(x, y, z);
+    m.rotation.y = ry;
+    parent.add(m);
+    return m;
+  };
+
+  // 严格从前到后的深度分层：帽子/发饰(0.16) > 脸(0.08) > 身体与手臂(0) > 腿(-0.14)
+  const Z = { hat: 0.16, face: 0.08, jacket: 0, legs: -0.14 };
+  const skin = "#fbf0da", tunicSide = P2.shade(tunic, -0.09), trousers = "#4e4439";
+
+  // 躯干正面 + 背面 T 型纵切卡
+  const jacketFront = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(tunic); D.rect(gg, -0.38, 0, 0.76, 1.24, 0.2);
+    gg.fillStyle = ink("#f5ecd8"); D.poly(gg, [[-0.24, 1.24], [0.24, 1.24], [0.1, 1.04], [-0.1, 1.04]]);
+    if (apron) {
+      gg.fillStyle = ink(apron, "print"); D.rect(gg, -0.26, 0.08, 0.52, 0.72, 0.08);
+      gg.fillStyle = ink(P2.shade(apron, -0.18), "print"); D.rect(gg, -0.36, 0.74, 0.72, 0.07);
+    } else {
+      gg.fillStyle = ink("#e8c25a", "print");
+      D.ell(gg, -0.14, 0.85, 0.04, 0.04); D.ell(gg, 0.14, 0.85, 0.04, 0.04);
+      gg.fillStyle = ink(P2.shade(tunic, -0.22), "print"); D.rect(gg, -0.36, 0.48, 0.72, 0.06);
+    }
+  }, { w: 0.85, h: 1.28, name: "jacket" });
+  const jx = ext(jacketFront);
+  card(jacketFront, seed + 1, { y: 0.78, z: Z.jacket, back: plain(P2.shade(tunic, -0.06)) });
+
+  const jacketSidePiece = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(tunicSide); D.rect(gg, -0.22, 0, 0.44, 1.18, 0.16);
+  }, { w: 0.5, h: 1.24, name: "jacketSide" });
+  card(jacketSidePiece, seed + 2, { y: 0.8, z: behind(jacketSidePiece, Z.jacket), ry: PROFILE });
+
+  // 双腿（挂在真实髋部枢轴下方）
+  const legFront = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(trousers); D.rect(gg, -0.11, 0.18, 0.22, 0.76, 0.05);
+    gg.fillStyle = ink("#5a3822"); D.rect(gg, -0.13, 0, 0.26, 0.22, 0.06);
+  }, { w: 0.3, h: 0.96, name: "leg" });
+  const legSide = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(P2.shade(trousers, -0.08)); D.rect(gg, -0.1, 0.18, 0.2, 0.76, 0.05);
+    gg.fillStyle = ink("#5a3822"); D.rect(gg, -0.1, 0, 0.28, 0.22, 0.07);
+  }, { w: 0.4, h: 0.96, name: "legSide" });
+  const hipX = ext(legFront).x1 + T / 2 + SIDE + 0.04;
+  const legs = [-hipX, hipX].map((x, i) => {
+    const hip = new THREE.Group();
+    hip.position.set(x, 0.92, Z.legs);
+    body.add(hip);
+    card(legFront, seed + 10 + i, { y: -0.92, parent: hip });
+    card(legSide, seed + 12 + i, { y: -0.92, z: behind(legSide, 0), ry: PROFILE, parent: hip });
+    return hip;
+  });
+
+  // 头部（高对比清晰五官 + 背面头发 + 侧颜卡片，绝不遮脸）
+  const facePiece = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(skin); D.ell(gg, 0, 0.44, 0.44, 0.44);
+    gg.fillStyle = ink(hairColor, "print");
+    D.ell(gg, 0, 0.78, 0.4, 0.16);
+    D.rect(gg, -0.35, 0.68, 0.7, 0.1, 0.04);
+    // 清晰明亮的大眼睛 + 腮红 + 温暖微笑
+    gg.fillStyle = ink("#26150a", "print");
+    D.ell(gg, -0.15, 0.44, 0.06, 0.072); D.ell(gg, 0.15, 0.44, 0.06, 0.072);
+    gg.fillStyle = ink("#fbf6ea", "print");
+    D.ell(gg, -0.135, 0.468, 0.022, 0.024); D.ell(gg, 0.165, 0.468, 0.022, 0.024);
+    gg.fillStyle = ink("#e28b7c", "print");
+    D.ell(gg, -0.26, 0.32, 0.068, 0.04); D.ell(gg, 0.26, 0.32, 0.068, 0.04);
+    gg.fillStyle = ink("#a4412c", "print");
+    D.rect(gg, -0.085, 0.21, 0.17, 0.048, 0.024);
+  }, { w: 0.96, h: 0.94, name: "face" });
+  card(facePiece, seed + 20, { y: 1.9, z: Z.face, back: plain(hairColor) });
+
+  const headSidePiece = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(P2.shade(skin, -0.04)); D.ell(gg, 0, 0.4, 0.34, 0.36);
+    gg.fillStyle = ink(hairColor); D.ell(gg, -0.12, 0.44, 0.22, 0.28);
+  }, { w: 0.74, h: 0.78, name: "headSide" });
+  card(headSidePiece, seed + 21, { y: 1.92, z: behind(headSidePiece, Z.face), ry: PROFILE });
+
+  // 草帽（干净的单层厚卡纸正面草帽盖在额头前，彻底消除俯视时的背面竖条）
+  if (hatColor) {
+    const hatFront = P2.drawnPiece((gg, ink) => {
+      gg.fillStyle = ink(hatColor);
+      D.rect(gg, -0.72, 0, 1.44, 0.15, 0.06);
+      D.rect(gg, -0.4, 0.11, 0.8, 0.34, 0.14);
+      gg.fillStyle = ink(C.bamboo, "print");
+      D.rect(gg, -0.41, 0.13, 0.82, 0.08, 0.02);
+    }, { w: 1.5, h: 0.5, name: "strawHat" });
+    card(hatFront, seed + 25, { y: 2.58, z: Z.hat });
+  }
+
+  // 小梅双丸子头（对称贴在头顶两侧，带暖红发带）
+  if (twinBuns) {
+    const bunPiece = P2.drawnPiece((gg, ink) => {
+      gg.fillStyle = ink(hairColor); D.ell(gg, 0, 0.18, 0.18, 0.18);
+      gg.fillStyle = ink(C.npcDress, "print"); D.rect(gg, -0.15, 0.04, 0.3, 0.07, 0.03);
+    }, { w: 0.4, h: 0.4, name: "bun" });
+    [-0.4, 0.4].forEach((bx, idx) => {
+      card(bunPiece, seed + 28 + idx, { x: bx, y: 2.52, z: Z.face + 0.02 });
+    });
+  }
+
+  // 双臂（挂在真实肩部枢轴下方，摆动和挥手严格绕肩膀旋转，绝不乱飞！）
+  const armFront = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(tunic); D.rect(gg, -0.1, 0.16, 0.2, 0.62, 0.08);
+    gg.fillStyle = ink("#f5ecd8"); D.rect(gg, -0.1, 0.14, 0.2, 0.08, 0.03);
+    gg.fillStyle = ink(skin); D.ell(gg, 0, 0.08, 0.09, 0.08);
+  }, { w: 0.28, h: 0.82, name: "arm" });
+  const armSide = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(tunicSide); D.rect(gg, -0.1, 0.16, 0.2, 0.62, 0.08);
+    gg.fillStyle = ink(skin); D.ell(gg, 0, 0.08, 0.09, 0.08);
+  }, { w: 0.28, h: 0.82, name: "armSide" });
+  const shoulderX = jx.x1 + 0.05;
+  const arms = [-shoulderX, shoulderX].map((x, i) => {
+    const sh = new THREE.Group();
+    sh.position.set(x, 1.92, Z.jacket - 0.02);
+    body.add(sh);
+    card(armFront, seed + 30 + i, { y: -0.68, parent: sh });
+    card(armSide, seed + 32 + i, { y: -0.68, z: behind(armSide, 0), ry: PROFILE, parent: sh });
+    return sh;
+  });
+
+  root.userData = { body, leftLeg: legs[0], rightLeg: legs[1], leftArm: arms[0], rightArm: arms[1] };
+  return root;
+}
+
+// 6. 纸艺小橘猫（多层剪纸 + 摇摆尾巴）
+function makePaperCat(seed = 88) {
+  const g = new THREE.Group();
+  const catPts = P2.fromDrawing((d) => {
+    P2.draw2.ell(d, 0, 0.55, 0.65, 0.52);
+    P2.draw2.ell(d, 0.05, 1.2, 0.52, 0.45);
+    P2.draw2.poly(d, [[-0.4, 1.45], [-0.25, 1.88], [-0.02, 1.56]]);
+    P2.draw2.poly(d, [[0.12, 1.56], [0.35, 1.88], [0.48, 1.45]]);
+  }, { w: 1.5, h: 2.0 }).map(([x, y]) => [x * 1.15, y * 1.15]);
+
+  const card = makeCard(catPts, {
+    paint: (P) => {
+      const { g: c, box } = P;
+      const cx = (box.x0 + box.x1) / 2;
+      P.fill(C.cat);
+      P.marks("stripe", { color: P2.shade(C.cat, -0.35), alpha: 0.42, size: 0.1 });
+      P.layer(() => {
+        c.fillStyle = "#fbf6ea";
+        c.beginPath(); c.ellipse(cx, box.y0 + box.h * 0.28, box.w * 0.24, box.h * 0.2, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = C.ink;
+        c.beginPath(); c.arc(cx - box.w * 0.13, box.y0 + box.h * 0.64, box.w * 0.055, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(cx + box.w * 0.16, box.y0 + box.h * 0.64, box.w * 0.055, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#c85c48";
+        c.fillRect(cx - box.w * 0.24, box.y0 + box.h * 0.44, box.w * 0.48, box.h * 0.07);
+        c.fillStyle = "#f2c14e";
+        c.beginPath(); c.arc(cx, box.y0 + box.h * 0.43, box.w * 0.075, 0, Math.PI * 2); c.fill();
+      });
+    },
+    paper: rpgPaper, seed, thickness: 0.12, ink: C.ink, pxPerUnit: 56
+  });
+  g.add(card);
+
+  const tailPts = [[0, 0], [0.22, 0], [0.32, 0.95], [0.05, 1.05]];
+  const tail = makeCard(tailPts, { paint: (P) => P.fill(C.cat), paper: rpgPaper, seed: seed + 1, thickness: 0.08, ink: C.ink, pxPerUnit: 40 });
+  tail.position.set(-0.62, 0.35, -0.1);
+  g.add(tail);
+  g.userData = { tail };
+  return g;
+}
+
+// 7. 纸艺收集品（遵循 paper-ui.md: 倾斜卡片 + 底部淡奶油圆纸贴片 tab，不用发光环）
+function makePaperCollectible(kind, x, z, seed) {
+  const g = new THREE.Group();
+  const tab = new THREE.Mesh(
+    new THREE.CircleGeometry(1.35, 8),
+    paperMaterial({ color: "#f6ecd4", normalMap: rpgPaper.normal, normalScale: 0.3 })
+  );
+  tab.rotation.x = -Math.PI / 2;
+  tab.position.y = 0.04;
+  g.add(tab);
+
+  const pts = kind === "bamboo"
+    ? [[-0.95, 0], [0.95, 0], [1.05, 0.72], [-1.05, 0.72]]
+    : kind === "stick"
+    ? [[-0.22, 0], [0.22, 0], [0.22, 1.75], [-0.22, 1.75]]
+    : [[-0.85, 0], [0.85, 0], [0.65, 0.65], [-0.85, 0.52]];
+
+  const card = makeCard(pts, {
+    paint: (P) => {
+      const col = kind === "bamboo" ? C.bambooLight : kind === "stick" ? "#a66c3e" : "#8fa1ad";
+      P.fill(col);
+      P.marks("hatch", { color: P2.shade(col, -0.35), alpha: 0.35, size: 0.08 });
+    },
+    paper: rpgPaper, seed, thickness: 0.1, ink: C.ink, pxPerUnit: 48
+  });
+  card.rotation.x = -0.5;
+  card.position.y = 0.2;
+  g.add(card);
+  g.position.set(x, 0, z);
+  g.userData = { card };
+  rpgScene.add(g);
+  return g;
+}
+
+// 布置整座立体纸艺竹林村！
+addPopup(makeOakTree(1.08, 10), 11.5, -6.5, { delay: 0.08, size: 0.85 });
+addPopup(makeCarpenterHouse(), -12.5, -8.5, { yaw: -0.22, delay: 0.18, size: 0.75 });
+
+// 周围竹林与纸艺群落（遵循 law 8: 丰富成组，不做光秃秃草地）
+[
+  [-15, 2.5, 21, 9.2], [-12.5, 5.2, 22, 7.6], [-17.5, -1.5, 23, 8.8],
+  [18, -1.2, 24, 9.5], [16.5, 4.8, 25, 7.8], [3.5, -13.5, 26, 9.0],
+  [-4.5, -14.2, 27, 8.2], [19.5, -10.5, 28, 9.8]
+].forEach(([x, z, s, h], idx) => addPopup(makeBambooClump(s, h), x, z, { delay: 0.1 + idx * 0.06, size: 0.6 }));
+
+[
+  [-7.5, -4.5, 31, 3.8], [-3.2, -9.2, 32, 4.2], [5.8, -9.5, 33, 3.6],
+  [14.5, 1.5, 34, 4.0], [-9.2, 7.2, 35, 3.5], [7.5, 6.8, 36, 4.1],
+  [-1.5, 9.8, 37, 4.8], [13.5, 9.5, 38, 4.5]
+].forEach(([x, z, s, w], idx) => addPopup(makePaperBush(s, w), x, z, { delay: 0.25 + idx * 0.05, size: 0.45 }));
+
+// 树梢上的纸艺小橘猫
+const treeCat = makePaperCat(88);
+treeCat.position.set(11.4, 8.4, -5.2);
+rpgScene.add(treeCat);
+
+// NPC 小梅姐姐 & 主角阿飞（让小梅处于阳光明媚的草地小路旁，面朝镜头清晰受光）
+const npcDoll = makePaperDoll({ tunic: C.npcDress, apron: "#f6eedb", twinBuns: true, seed: 60 });
+addPopup(npcDoll, 6.2, -1.6, { yaw: -0.22, delay: 0.22, size: 0.5 });
+
+const playerDoll = makePaperDoll({ tunic: C.heroTunic, hatColor: C.heroHat, seed: 50 });
+playerDoll.position.set(-8.5, 0, 3.5);
+rpgScene.add(playerDoll);
+
+// 手绘墨水点击目标环（paper-ui.md Section 2）
+const clickRing = (() => {
+  const cv = document.createElement("canvas");
+  cv.width = 128; cv.height = 128;
+  const g = cv.getContext("2d");
+  g.strokeStyle = C.ink; g.lineWidth = 4; g.lineCap = "round";
+  for (let i = 0; i < 9; i++) {
+    const a0 = (i / 9) * Math.PI * 2, a1 = a0 + 0.42;
+    g.beginPath(); g.arc(64, 64, 46, a0, a1); g.stroke();
+  }
+  g.beginPath(); g.moveTo(54, 64); g.lineTo(74, 64); g.moveTo(64, 54); g.lineTo(64, 74); g.stroke();
+  const tex = new THREE.CanvasTexture(cv);
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 2.6),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.05;
+  rpgScene.add(m);
+  return m;
+})();
+
+// 飘落纸叶生命力（law 12: The world is alive）
+const driftingLeaves = Array.from({ length: 14 }, (_, i) => {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.45, 0.24),
+    paperMaterial({ color: i % 3 === 0 ? C.blossom : C.bambooLight, side: THREE.DoubleSide })
+  );
+  m.position.set((Math.random() - 0.5) * 32, 3 + Math.random() * 10, (Math.random() - 0.5) * 20);
+  rpgScene.add(m);
+  return { m, phase: Math.random() * 6.28, spd: 0.4 + Math.random() * 0.4 };
+});
+
+const rpgState = {
+  target: new THREE.Vector3(-8.5, 0, 3.5),
+  ringFade: 0,
+  keys: {},
+  questAccepted: false,
+  talkedNearNpc: false,
+  walked: 0,
+  lastStepDist: 0,
+  foot: 0,
+  bookOpen: true,
+  items: [
+    { id: "bamboo", mesh: makePaperCollectible("bamboo", -10.5, -2.5, 91), got: false },
+    { id: "stick",  mesh: makePaperCollectible("stick", -1.5, 6.2, 92), got: false },
+    { id: "knife",  mesh: makePaperCollectible("knife", 12.2, 4.8, 93), got: false }
+  ]
+};
+
+function triggerBookOpen(open = true) {
+  rpgState.bookOpen = open;
+  hinges.forEach((h, i) => {
+    h.set(open ? 1 : 0, open ? i * 0.035 : (hinges.length - i) * 0.025);
+  });
+  playFlap(0.65, open, 12);
+}
+// 初始折起入场！
+setTimeout(() => triggerBookOpen(true), 120);
+
+window.addEventListener("keydown", e => {
+  rpgState.keys[e.code] = true;
+  const hint = document.getElementById("rpgHint");
+  if (hint) hint.style.opacity = "0";
+});
+window.addEventListener("keyup", e => { rpgState.keys[e.code] = false; });
+
+const rpgRay = new THREE.Raycaster();
+const rpgPtr = new THREE.Vector2();
+rpgRenderer.domElement.addEventListener("click", e => {
+  const rect = rpgRenderer.domElement.getBoundingClientRect();
+  rpgPtr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  rpgPtr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  rpgRay.setFromCamera(rpgPtr, rpgCamera);
+  const hit = rpgRay.intersectObject(groundMesh)[0];
+  if (hit) {
+    rpgState.target.x = THREE.MathUtils.clamp(hit.point.x, -16, 16);
+    rpgState.target.z = THREE.MathUtils.clamp(hit.point.z, -11, 9.5);
+    clickRing.position.set(rpgState.target.x, 0.06, rpgState.target.z);
+    rpgState.ringFade = 0.62;
+    document.getElementById("rpgHint").style.opacity = "0";
+  }
+});
+
+let activeDialogueKey = null;
+function showRpgDialogue(key) {
+  activeDialogueKey = key;
+  const sc = getScript();
+  const d = sc.rpgDialogues[key];
+  document.getElementById("dlgAvatar").innerHTML = getPaperAvatarSvg(d.mood);
+  document.getElementById("dlgSpeaker").textContent = sc.npcName;
+  document.getElementById("dlgText").textContent = d.text;
+  speakText(d.text);
+  playFlap(0.38, true, 33);
+  const act = document.getElementById("dlgActions");
+  act.innerHTML = "";
+  const btn = document.createElement("button");
+  btn.className = "pbtn " + (key === "readyToCraft" ? "primary" : "moss");
+  btn.textContent = d.btnLabel;
+  btn.onclick = () => {
+    activeDialogueKey = null;
+    document.getElementById("dialogueBox").classList.remove("show");
+    playFlap(0.3, false, 34);
+    if (key === "intro") {
+      rpgState.questAccepted = true;
+      updateQuestHud();
+    } else if (key === "readyToCraft") {
+      completedStages.add(1);
+      switchStage(2);
+    }
+  };
+  act.appendChild(btn);
+  document.getElementById("dialogueBox").classList.add("show");
+}
+
+function updateQuestHud() {
+  const got = rpgState.items.filter(i => i.got).length;
+  const t = document.getElementById("questTitle");
+  const d = document.getElementById("questDesc");
+  if (lang === "zh") {
+    if (!rpgState.questAccepted) {
+      t.textContent = "前往大橡树下，找小梅姐姐";
+      d.textContent = "大橡树顶的纸艺小橘猫下不来了！快走过去和小梅姐姐对话。";
+    } else if (got < 3) {
+      t.textContent = `收集纸艺材料（${got} / 3）`;
+      d.textContent = "寻找贴着奶油圆贴片的【竹片】【圆木棍】【雕刻刀】，走近自动拾取。";
+    } else {
+      t.textContent = "材料已集齐！回到大橡树下找小梅姐姐";
+      d.textContent = "走回小梅姐姐身边，翻页进入纸艺竹蜻蜓工坊！";
+    }
+  } else {
+    if (!rpgState.questAccepted) {
+      t.textContent = "Walk to the Giant Oak & Talk to Xiaomei";
+      d.textContent = "A paper orange kitten is stuck on top of the oak tree! Walk over to Xiaomei.";
+    } else if (got < 3) {
+      t.textContent = `Gather Paper Craft Supplies (${got} / 3)`;
+      d.textContent = "Walk near the Bamboo Strip, Wooden Rod, and Carving Knife to pick them up.";
+    } else {
+      t.textContent = "All Supplies Ready! Return to Xiaomei";
+      d.textContent = "Head back to Xiaomei by the oak tree to enter the workshop!";
+    }
+  }
+}
+
+function updateRpg(dt, t) {
+  hinges.forEach(h => h.update(dt));
+
+  let dx = 0, dz = 0;
+  if (rpgState.keys["KeyA"] || rpgState.keys["ArrowLeft"]) dx -= 1;
+  if (rpgState.keys["KeyD"] || rpgState.keys["ArrowRight"]) dx += 1;
+  if (rpgState.keys["KeyW"] || rpgState.keys["ArrowUp"]) dz -= 1;
+  if (rpgState.keys["KeyS"] || rpgState.keys["ArrowDown"]) dz += 1;
+
+  const spd = 8.8 * dt;
+  let moving = false;
+  if (dx !== 0 || dz !== 0) {
+    const l = Math.hypot(dx, dz);
+    playerDoll.position.x = THREE.MathUtils.clamp(playerDoll.position.x + (dx / l) * spd, -16, 16);
+    playerDoll.position.z = THREE.MathUtils.clamp(playerDoll.position.z + (dz / l) * spd, -11, 9.5);
+    rpgState.target.copy(playerDoll.position);
+    const desiredYaw = Math.atan2(dx, dz);
+    playerDoll.rotation.y += (desiredYaw - playerDoll.rotation.y) * 0.18;
+    moving = true;
+  } else {
+    const dist = Math.hypot(rpgState.target.x - playerDoll.position.x, rpgState.target.z - playerDoll.position.z);
+    if (dist > 0.25) {
+      const mx = (rpgState.target.x - playerDoll.position.x) / dist;
+      const mz = (rpgState.target.z - playerDoll.position.z) / dist;
+      playerDoll.position.x += mx * spd;
+      playerDoll.position.z += mz * spd;
+      const desiredYaw = Math.atan2(mx, mz);
+      playerDoll.rotation.y += (desiredYaw - playerDoll.rotation.y) * 0.18;
+      moving = true;
+    }
+  }
+
+  // 纸偶走路四肢摆动 + 轻柔纸脚步声
+  const u = playerDoll.userData;
+  if (moving) {
+    rpgState.walked += spd;
+    const sw = Math.sin(rpgState.walked * 1.9);
+    u.leftLeg.rotation.x = sw * 0.55;
+    u.rightLeg.rotation.x = -sw * 0.55;
+    u.leftArm.rotation.x = -sw * 0.45;
+    u.rightArm.rotation.x = sw * 0.45;
+    playerDoll.position.y = Math.abs(sw) * 0.18;
+    if (rpgState.walked - rpgState.lastStepDist > 1.8) {
+      rpgState.lastStepDist = rpgState.walked;
+      rpgState.foot = 1 - rpgState.foot;
+      playStep(rpgState.foot);
+    }
+  } else {
+    u.leftLeg.rotation.x *= 0.85; u.rightLeg.rotation.x *= 0.85;
+    u.leftArm.rotation.x *= 0.85; u.rightArm.rotation.x *= 0.85;
+    playerDoll.position.y *= 0.85;
+  }
+
+  // 墨水点击环淡出
+  if (rpgState.ringFade > 0) {
+    rpgState.ringFade = Math.max(0, rpgState.ringFade - dt * 0.65);
+    clickRing.material.opacity = rpgState.ringFade;
+  }
+
+  // 小梅绕肩关节自然挥手（紧贴肩膀绝不脱离） & 小猫摇尾 & 飘叶
+  npcDoll.userData.rightArm.rotation.z = 2.05 + Math.sin(t * 4.8) * 0.2;
+  npcDoll.userData.leftArm.rotation.z = -0.12;
+  treeCat.userData.tail.rotation.z = Math.sin(t * 4.5) * 0.35;
+  driftingLeaves.forEach(lf => {
+    lf.m.position.y -= dt * lf.spd;
+    lf.m.position.x += Math.sin(t * 1.3 + lf.phase) * dt * 0.7;
+    lf.m.rotation.x = t + lf.phase;
+    lf.m.rotation.z = Math.sin(t * 2 + lf.phase) * 0.8;
+    if (lf.m.position.y < 0.2) lf.m.position.y = 12;
+  });
+
+  // 收集品摇摆 + 拾取
+  rpgState.items.forEach(item => {
+    if (item.got) return;
+    item.mesh.userData.card.rotation.z = Math.sin(t * 1.8) * 0.12;
+    item.mesh.userData.card.rotation.y = Math.sin(t * 0.9) * 0.35;
+    if (rpgState.questAccepted && playerDoll.position.distanceTo(item.mesh.position) < 2.3) {
+      item.got = true;
+      item.mesh.visible = false;
+      playFlap(0.32, true, 55);
+      document.getElementById("slot-" + item.id).classList.add("got");
+      updateQuestHud();
+    }
+  });
+
+  // 靠近小梅触发对话框
+  const nd = playerDoll.position.distanceTo(new THREE.Vector3(6.2, 0, -1.6));
+  if (nd < 3.6) {
+    if (!rpgState.talkedNearNpc) {
+      rpgState.talkedNearNpc = true;
+      const all = rpgState.items.every(i => i.got);
+      if (!rpgState.questAccepted) showRpgDialogue("intro");
+      else if (all) showRpgDialogue("readyToCraft");
+      else showRpgDialogue("needMore");
+    }
+  } else if (nd > 4.8) {
+    rpgState.talkedNearNpc = false;
+  }
+
+  // 移轴焦点跟随阿飞
+  rpgPost.focus.lerp(new THREE.Vector3(playerDoll.position.x, 1.8, playerDoll.position.z), 0.08);
+  rpgCamera.position.x += (playerDoll.position.x * 0.35 + 2 - rpgCamera.position.x) * 0.05;
+  rpgCamera.lookAt(playerDoll.position.x * 0.3 + 2, 1.5, -2);
+  rpgPost.render(t);
+}
+
+/* ============================================================================
+   【舞台 2：3D 纸艺竹蜻蜓气动工坊 + 4 参数两阶段救猫物理】
+   ============================================================================ */
+const labEl = document.getElementById("lab3d");
+const labScene = new THREE.Scene();
+labScene.background = new THREE.Color("#dce4cc");
+
+const labCamera = new THREE.PerspectiveCamera(34, labEl.clientWidth / 470, 0.5, 160);
+labCamera.position.set(1.5, 6.2, 14.5);
+
+const labRenderer = new THREE.WebGLRenderer({ antialias: true });
+labRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+labRenderer.setSize(labEl.clientWidth, 470);
+labRenderer.shadowMap.enabled = true;
+labRenderer.shadowMap.type = THREE.BasicShadowMap;
+labEl.appendChild(labRenderer.domElement);
+
+const labControls = new OrbitControls(labCamera, labRenderer.domElement);
+labControls.enableDamping = true;
+labControls.target.set(1.2, 3.6, 0);
+
+const labPaper = paperTextures(labRenderer, { color: "#f6efe0", seed: 23, unitsPerTile: 4 });
+const labLights = paperLights(labScene, {
+  key: "#ffe0b8", keyIntensity: 3.0, keyDir: [-0.7, 0.95, 0.6],
+  fill: "#f3e3c8", fillIntensity: 0.95, fillDir: [0.4, 0.5, 1.0],
+  sky: "#fff4e0", ground: "#b2bd99", skyIntensity: 0.45,
+  target: new THREE.Vector3(1, 0, 0), shadowExtent: 18, distance: 26, mapSize: 2048
+});
+enableSoftShadows(labLights.key, { softness: 0.24, maxPenumbra: 1.0 });
+
+// 纸艺草地圆盘底座 + 十字纸艺大树 + 树梢纸艺小猫
+const labGround = new THREE.Mesh(
+  new THREE.CircleGeometry(18, 40),
+  paperMaterial({ color: C.ground, normalMap: labPaper.normal, normalScale: 0.35 })
+);
+labGround.rotation.x = -Math.PI / 2;
+labGround.receiveShadow = true;
+labScene.add(labGround);
+
+const labOak = makeOakTree(0.75, 14);
+labOak.position.set(4.8, 0, -1.8);
+labScene.add(labOak);
+
+const labCat = makePaperCat(89);
+labCat.scale.setScalar(0.85);
+labCat.position.set(4.6, 6.4, -1.0);
+labScene.add(labCat);
+
+// 精密纸艺竹蜻蜓（哑光卡纸叶片 + 牛皮纸圆杆 + 可挂小鱼干与小猫）
+function createPaperCopter() {
+  const root = new THREE.Group();
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.09, 3.2, 12),
+    paperMaterial({ color: "#b7824f", normalMap: labPaper.normal, normalScale: 0.4 })
+  );
+  shaft.position.y = -1.6;
+  shaft.castShadow = true;
+  root.add(shaft);
+
+  // 竹节暗色纸环
+  [-0.7, -1.7, -2.6].forEach(y => {
+    const ring = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.125, 0.125, 0.08, 12),
+      paperMaterial({ color: C.trunk })
+    );
+    ring.position.y = y;
+    root.add(ring);
+  });
+
+  // 纸艺折翼（哑光青绿卡纸 + 暗棕包边）
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(0, -0.24);
+  wingShape.quadraticCurveTo(1.2, -0.34, 2.1, -0.14);
+  wingShape.quadraticCurveTo(2.25, 0, 2.1, 0.14);
+  wingShape.quadraticCurveTo(1.2, 0.34, 0, 0.24);
+  wingShape.closePath();
+
+  const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.08, bevelEnabled: false });
+  wingGeo.translate(0, 0, -0.04);
+  wingGeo.rotateX(Math.PI / 2);
+
+  const bladeMat = paperMaterial({ color: "#769c65", normalMap: labPaper.normal, normalScale: 0.45 });
+  const rightWingPivot = new THREE.Group();
+  const rw = new THREE.Mesh(wingGeo, bladeMat);
+  rw.castShadow = true;
+  rightWingPivot.add(rw);
+
+  const leftWingPivot = new THREE.Group();
+  const lw = new THREE.Mesh(wingGeo, bladeMat);
+  lw.rotation.y = Math.PI;
+  lw.castShadow = true;
+  leftWingPivot.add(lw);
+
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.16, 10), paperMaterial({ color: C.heroHat }));
+  cap.position.y = 0.06;
+  root.add(rightWingPivot, leftWingPivot, cap);
+
+  // 下方细绳 + 纸艺小鱼干
+  const payload = new THREE.Group();
+  payload.position.y = -3.2;
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 6), paperMaterial({ color: C.ink }));
+  rope.position.y = -0.55;
+  const fishPts = [[-0.55, 0], [0.15, 0.32], [0.65, 0], [0.15, -0.32]];
+  const fishCard = makeCard(fishPts.map(([x, y]) => [x, y + 0.35]), {
+    paint: (P) => { P.fill("#4a8994"); P.marks("stripe", { color: "#fbf6ea", alpha: 0.65, size: 0.12 }); },
+    paper: labPaper, seed: 105, thickness: 0.07, ink: C.ink, pxPerUnit: 56
+  });
+  fishCard.position.y = -1.45;
+  payload.add(rope, fishCard);
+  root.add(payload);
+
+  root.userData = { rightWingPivot, leftWingPivot, payload };
+  return root;
+}
+
+const copter3D = createPaperCopter();
+copter3D.position.set(-1.4, 3.6, 0);
+labScene.add(copter3D);
+
+// 3D 受力矢量箭头（升力 L、重力 G、阻力 D）
+const liftArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-3.4, 3.6, 0), 1.5, 0x3b7a4b, 0.42, 0.28);
+const gravArrow = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-3.4, 3.6, 0), 1.0, 0xb34332, 0.34, 0.24);
+const dragArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.4, 3.6, 0.8), 1.2, 0xd4882a, 0.34, 0.24);
+labScene.add(liftArrow, gravArrow, dragArrow);
+
+// 纸带风流粒子（3D 螺旋下洗气流）
+const flowPieces = Array.from({ length: 36 }, (_, i) => {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.14, 0.42),
+    paperMaterial({ color: "#52899e", side: THREE.DoubleSide })
+  );
+  m.visible = false;
+  labScene.add(m);
+  return { m, ph: i / 36 };
+});
+
+const labState = {
+  size: "medium",   // small | medium | large
+  angle: 0,         // 0 | 25 | 65
+  dir: "ccw",       // ccw | cw
+  speed: "mid",     // slow | mid | fast
+  launching: false,
+  outcome: null,    // drill | flat | steep | weak | flyaway | success
+  lastOutcome: null,
+  simTime: 0,
+  spinAngle: 0,
+  liftN: 0,
+  targetRpm: 0
+};
+
+function applyCopterShape() {
+  const sc = { small: 0.56, medium: 1.0, large: 1.42 }[labState.size];
+  const { rightWingPivot, leftWingPivot } = copter3D.userData;
+  rightWingPivot.scale.set(sc, 1, sc * 0.92);
+  leftWingPivot.scale.set(sc, 1, sc * 0.92);
+  const rad = THREE.MathUtils.degToRad(labState.angle);
+  rightWingPivot.rotation.x = rad;
+  leftWingPivot.rotation.x = -rad;
+}
+
+let lastTel = { rpm: 0, windMs: 0, liftN: 0, loadN: 0.18, altM: 0 };
+function updateTelemetry(rpm, windMs, liftN, loadN, altM) {
+  lastTel = { rpm, windMs, liftN, loadN, altM };
+  const isPro = scienceMode === "pro";
+  const zh = lang === "zh";
+
+  // 11-15 岁显示单位与 ? 问号按钮；7-10 岁隐藏复杂单位，改用孩子秒懂的直觉表达
+  document.querySelectorAll(".q-btn").forEach(b => { b.style.display = isPro ? "inline-flex" : "none"; });
+  if (!isPro) document.getElementById("unitPopover").classList.remove("show");
+
+  if (isPro) {
+    document.getElementById("lblTelRpm").textContent = zh ? "搓动转速 (RPM)" : "Spin (RPM)";
+    document.getElementById("lblTelWind").textContent = zh ? "下洗风速 (m/s)" : "Downwash (m/s)";
+    document.getElementById("lblTelLift").textContent = zh ? "升力 L / 载重 G (N)" : "Lift L / Load G (N)";
+    document.getElementById("lblTelAlt").textContent = zh ? "飞行高度 (m)" : "Altitude (m)";
+    document.getElementById("telRpm").textContent = Math.round(rpm);
+    document.getElementById("telWind").textContent = windMs.toFixed(1);
+    document.getElementById("telLift").textContent = `${liftN.toFixed(2)} / ${loadN.toFixed(2)} N`;
+    document.getElementById("telAlt").textContent = `${Math.max(0, altM).toFixed(1)} m`;
+  } else {
+    document.getElementById("lblTelRpm").textContent = zh ? "旋转快慢" : "Spin Speed";
+    document.getElementById("lblTelWind").textContent = zh ? "推风力气" : "Air Push";
+    document.getElementById("lblTelLift").textContent = zh ? "托举表现" : "Lifting Power";
+    document.getElementById("lblTelAlt").textContent = zh ? "飞了多高" : "How High";
+
+    document.getElementById("telRpm").textContent = rpm === 0 ? (zh ? "等搓动" : "Ready")
+      : rpm < 1100 ? (zh ? "慢慢转" : "Slow Spin")
+      : rpm < 2000 ? (zh ? "呼呼转！" : "Fast Spin!")
+      : (zh ? "飞速狂转！" : "Turbo Spin!");
+    document.getElementById("telWind").textContent = windMs < 0.2 ? (zh ? "几乎没风" : "No Breeze")
+      : windMs < 3 ? (zh ? "小小微风" : "Light Breeze")
+      : windMs < 6.5 ? (zh ? "呼呼强风" : "Strong Breeze")
+      : (zh ? "超级大风！" : "Super Gust!");
+    document.getElementById("telLift").textContent = !labState.launching ? (zh ? "等试飞" : "Waiting")
+      : liftN < 0 ? (zh ? "往下钻地啦！" : "Drilling Down!")
+      : liftN <= 0.185 ? (zh ? "带不动小鱼" : "Too Weak")
+      : liftN >= 0.51 ? (zh ? "太猛！连猫飞走" : "Too Strong!")
+      : (zh ? "刚好！载猫缓降" : "Just Right!");
+    document.getElementById("telAlt").textContent = altM < 0.4 ? (zh ? "贴在草地" : "On Ground")
+      : altM < 6 ? (zh ? "飞到半空中" : "Mid-Air")
+      : altM < 11 ? (zh ? "够到树梢啦！" : "At Tree Top!")
+      : (zh ? "冲进云层啦！" : "Into Clouds!");
+  }
+
+  const box = document.getElementById("telLiftBox");
+  box.classList.toggle("warn", liftN < 0 || liftN > 0.52);
+  box.classList.toggle("ok", liftN > 0.2 && liftN < 0.5);
+}
+
+// 4 步跟着做进度条联动
+const craftProgress = { size: false, angle: false, dir: false, fly: false };
+function updateCraftSteps() {
+  const states = [craftProgress.size, craftProgress.angle, craftProgress.dir, craftProgress.fly];
+  let firstPending = states.indexOf(false);
+  [1, 2, 3, 4].forEach((n, idx) => {
+    const el = document.getElementById("cstep" + n);
+    el.classList.toggle("done", states[idx]);
+    el.classList.toggle("now", idx === firstPending);
+  });
+}
+
+function refreshLabReactionText() {
+  if (!labState.lastOutcome) {
+    document.getElementById("labNpcTitle").textContent = lang === "zh" ? "小梅姐姐（纸艺工坊旁）" : "Xiaomei (at the Workshop)";
+    document.getElementById("labNpcText").textContent = lang === "zh"
+      ? "材料齐了！跟着右边 4 步动手做一只竹蜻蜓吧：① 裁纸翅 → ② 折斜角 → ③ 选方向 → ④ 亲手搓一搓起飞！"
+      : "Supplies ready! Follow the 4 hands-on steps on the right: ① Cut wings → ② Fold angle → ③ Pick spin direction → ④ Rub the rod & fly!";
+    return;
+  }
+  const r = getScript().labReactions[labState.lastOutcome];
+  document.getElementById("labNpcAvatar").innerHTML = getPaperAvatarSvg(r.mood);
+  document.getElementById("labNpcTitle").textContent = r.title;
+  document.getElementById("labNpcText").textContent = scienceMode === "kids" ? r.kids : r.pro;
+}
+
+function resetLab3D() {
+  labState.launching = false;
+  labState.outcome = null;
+  labState.simTime = 0;
+  copter3D.position.set(-1.4, 3.6, 0);
+  copter3D.rotation.set(0, 0, 0);
+  labCat.position.set(4.6, 6.4, -1.0);
+  labCat.rotation.set(0, 0, 0);
+  applyCopterShape();
+  updateTelemetry(0, 0, 0, 0.18, 0);
+}
+
+function launchCopter3D() {
+  craftProgress.fly = true;
+  updateCraftSteps();
+  resetLab3D();
+  labState.launching = true;
+
+  // 真实半定量物理模型：L ∝ Area × C_L(angle) × speed²
+  const areaK = { small: 0.42, medium: 1.0, large: 1.95 }[labState.size];
+  const spdK  = { slow: 0.55, mid: 1.0, fast: 1.28 }[labState.speed];
+  const baseRpm = { slow: 950, mid: 1850, fast: 2450 }[labState.speed];
+  const liftRaw = 0.36 * areaK * spdK * spdK; // 中翅+中速 = 0.36 N (介于 0.18 N 与 0.50 N 之间!)
+
+  if (labState.angle === 0) {
+    labState.outcome = "flat";
+    labState.liftN = 0;
+    labState.targetRpm = baseRpm;
+    document.getElementById("chip-flat").classList.add("unlocked");
+  } else if (labState.dir === "ccw") {
+    labState.outcome = "drill";
+    labState.liftN = -liftRaw;
+    labState.targetRpm = baseRpm;
+    document.getElementById("chip-drill").classList.add("unlocked");
+  } else if (labState.angle === 65) {
+    labState.outcome = "steep";
+    labState.liftN = 0.04;
+    labState.targetRpm = baseRpm * 0.22;
+    document.getElementById("chip-steep").classList.add("unlocked");
+  } else if (liftRaw <= 0.185) {
+    // 迷你小翅 或 慢速搓动：升力 <= 0.18 N，带不动小鱼干！
+    labState.outcome = "weak";
+    labState.liftN = liftRaw;
+    labState.targetRpm = baseRpm;
+    document.getElementById("chip-weak").classList.add("unlocked");
+  } else if (liftRaw >= 0.51) {
+    // 宽大巨翅 + 中/快速（或中翅超快若过阈值）：升力 > 0.50 N，钓住小猫后直接把猫带飞上天！
+    labState.outcome = "flyaway";
+    labState.liftN = liftRaw;
+    labState.targetRpm = baseRpm;
+    document.getElementById("chip-flyaway").classList.add("unlocked");
+  } else {
+    // 完美区间：0.18 N < L < 0.50 N！先升空，钓到小猫后缓慢安全降落！
+    labState.outcome = "success";
+    labState.liftN = liftRaw;
+    labState.targetRpm = baseRpm;
+    completedStages.add(2);
+    document.getElementById("btnNextStory").style.display = "inline-flex";
+  }
+
+  playFlap(0.6, true, 70);
+  labState.lastOutcome = labState.outcome;
+  refreshLabReactionText();
+  speakText(document.getElementById("labNpcText").textContent);
+}
+
+function updateLab(dt, t) {
+  const slow = document.getElementById("slowMoToggle").checked ? 0.25 : 1.0;
+  const showWind = document.getElementById("xrayWindToggle").checked;
+  labCat.userData.tail.rotation.z = Math.sin(t * 4.8) * 0.35;
+
+  let spinVel = labState.dir === "cw" ? -0.06 : 0.06;
+  let windDir = 0; // -1 向下推空气, +1 向上推空气
+  let currentLoad = 0.18;
+  let curRpm = 0, curWind = 0, curLift = 0;
+
+  if (labState.launching) {
+    labState.simTime += dt * slow;
+    const st = labState.simTime;
+    const o = labState.outcome;
+
+    if (o === "drill") {
+      spinVel = 0.58 * slow; windDir = 1;
+      copter3D.position.y = Math.max(1.5, 3.6 - st * 2.2);
+      copter3D.position.x = -1.4 + Math.sin(st * 28) * 0.06;
+      curRpm = labState.targetRpm; curWind = 4.6; curLift = labState.liftN;
+    } else if (o === "flat") {
+      spinVel = -0.62 * slow; windDir = 0;
+      copter3D.position.y = 3.6 + Math.sin(st * 18) * 0.03;
+      curRpm = labState.targetRpm; curWind = 0; curLift = 0;
+    } else if (o === "steep") {
+      spinVel = -0.12 * slow; windDir = 0;
+      copter3D.rotation.z = Math.min(1.18, st * 0.9);
+      copter3D.position.y = Math.max(2.0, 3.6 - st * 0.8);
+      curRpm = labState.targetRpm; curWind = 0.5; curLift = 0.04;
+    } else if (o === "weak") {
+      spinVel = -0.42 * slow; windDir = -1;
+      // 载重不够，离地挣扎一下就落回地面
+      copter3D.position.y = st < 1.0
+        ? 3.6 + Math.sin((st / 1.0) * Math.PI * 0.5) * 1.1
+        : Math.max(3.1, 4.7 - (st - 1.0) * 1.9);
+      curRpm = labState.targetRpm; curWind = 2.1; curLift = labState.liftN;
+    } else if (o === "success") {
+      // 【两阶段完美演出】：0~1.8s 升空冲上树梢；1.8s 钓住小猫；1.8~4.6s 像降落伞一样缓慢安全飘落！
+      spinVel = -0.65 * slow; windDir = -1;
+      if (st < 1.8) {
+        const p = st / 1.8;
+        copter3D.position.x = THREE.MathUtils.lerp(-1.4, 4.6, p);
+        copter3D.position.y = THREE.MathUtils.lerp(3.6, 10.6, p);
+        copter3D.position.z = THREE.MathUtils.lerp(0, -1.0, p);
+        currentLoad = 0.18;
+      } else {
+        const dp = Math.min(1, (st - 1.8) / 2.8);
+        currentLoad = 0.50;
+        const yNow = THREE.MathUtils.lerp(10.6, 4.3, dp);
+        const sway = Math.sin(st * 3.2) * (1 - dp) * 0.35;
+        copter3D.position.set(4.6 + sway, yNow, -1.0);
+        // 小猫牢牢抱住下方小鱼干一起缓慢飘落！
+        labCat.position.set(4.6 + sway, yNow - 4.3, -1.0);
+        spinVel = dp < 1 ? -0.45 * slow : -0.08 * slow;
+      }
+      curRpm = labState.targetRpm; curWind = 5.4; curLift = labState.liftN;
+    } else if (o === "flyaway") {
+      // 【大叶片爆笑彩蛋】：0~1.5s 飞上树梢钓住小猫；1.5s 后合力仍向上，直接把猫一起吊飞进云层！！
+      spinVel = -0.78 * slow; windDir = -1;
+      if (st < 1.5) {
+        const p = st / 1.5;
+        copter3D.position.x = THREE.MathUtils.lerp(-1.4, 4.6, p);
+        copter3D.position.y = THREE.MathUtils.lerp(3.6, 10.6, p);
+        copter3D.position.z = THREE.MathUtils.lerp(0, -1.0, p);
+        currentLoad = 0.18;
+      } else {
+        currentLoad = 0.50;
+        const upT = st - 1.5;
+        const ySky = 10.6 + upT * 3.8;
+        const wobble = Math.sin(upT * 7) * 0.4;
+        copter3D.position.set(4.6 + wobble, ySky, -1.0);
+        labCat.position.set(4.6 + wobble, ySky - 4.3, -1.0);
+        labCat.rotation.z = Math.sin(upT * 10) * 0.25;
+      }
+      curRpm = labState.targetRpm; curWind = 8.2; curLift = labState.liftN;
+    }
+    updateTelemetry(curRpm, curWind, curLift, currentLoad, (copter3D.position.y - 3.6) * 1.4);
+  }
+
+  labState.spinAngle += spinVel;
+  copter3D.rotation.y = labState.spinAngle;
+
+  // 更新纸带螺旋下洗气流
+  const radiusSc = { small: 0.9, medium: 1.5, large: 2.2 }[labState.size];
+  flowPieces.forEach((fp, i) => {
+    fp.m.visible = showWind && labState.launching && windDir !== 0;
+    if (!fp.m.visible) return;
+    fp.ph = (fp.ph + dt * 0.95 * slow) % 1;
+    const ang = fp.ph * Math.PI * 5 + i * 0.7;
+    const r = (0.45 + fp.ph * 0.9) * radiusSc;
+    fp.m.position.set(
+      copter3D.position.x + Math.cos(ang) * r,
+      copter3D.position.y + windDir * fp.ph * 3.6,
+      copter3D.position.z + Math.sin(ang) * r
+    );
+    fp.m.rotation.y = -ang;
+    fp.m.material.color.set(windDir < 0 ? "#4a8994" : "#c85c48");
+  });
+
+  // 受力矢量箭头
+  const showArr = showWind && labState.launching;
+  liftArrow.visible = showArr && Math.abs(curLift) > 0.02;
+  gravArrow.visible = showArr;
+  dragArrow.visible = showArr && labState.outcome === "steep";
+  if (showArr) {
+    const ax = copter3D.position.x - 2.3;
+    const ay = copter3D.position.y;
+    const az = copter3D.position.z;
+    gravArrow.position.set(ax, ay, az);
+    gravArrow.setLength(0.75 + currentLoad * 2.2, 0.34, 0.22);
+    liftArrow.position.set(ax, ay, az);
+    liftArrow.setDirection(new THREE.Vector3(0, curLift >= 0 ? 1 : -1, 0));
+    liftArrow.setColor(curLift >= 0 ? 0x3b7a4b : 0xb34332);
+    liftArrow.setLength(Math.max(0.5, Math.abs(curLift) * 4.5), 0.38, 0.25);
+    dragArrow.position.set(copter3D.position.x, ay, az + 0.9);
+  }
+
+  labControls.update();
+  labRenderer.render(labScene, labCamera);
+}
+
+/* ============================================================================
+   【舞台 3：3D 纸艺小风车与发光纸灯笼】
+   ============================================================================ */
+const pwEl = document.getElementById("pinwheel3d");
+const pwScene = new THREE.Scene();
+pwScene.background = new THREE.Color("#dce4cc");
+
+const pwCamera = new THREE.PerspectiveCamera(36, pwEl.clientWidth / 310, 0.5, 100);
+pwCamera.position.set(0.6, 3.0, 9.8);
+
+const pwRenderer = new THREE.WebGLRenderer({ antialias: true });
+pwRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+pwRenderer.setSize(pwEl.clientWidth, 310);
+pwRenderer.shadowMap.enabled = true;
+pwRenderer.shadowMap.type = THREE.BasicShadowMap;
+pwEl.appendChild(pwRenderer.domElement);
+
+const pwPaper = paperTextures(pwRenderer, { color: "#f6efe0", seed: 41, unitsPerTile: 4 });
+const pwLights = paperLights(pwScene, {
+  key: "#ffe0b8", keyIntensity: 3.0, keyDir: [-0.7, 0.9, 0.6],
+  fill: "#f3e3c8", fillIntensity: 0.95, fillDir: [0.4, 0.5, 1.0],
+  sky: "#fff4e0", ground: "#b2bd99", skyIntensity: 0.45,
+  target: new THREE.Vector3(0, 0, 0), shadowExtent: 12, distance: 20, mapSize: 1024
+});
+enableSoftShadows(pwLights.key, { softness: 0.24, maxPenumbra: 0.9 });
+
+const pwGround = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 16),
+  paperMaterial({ color: C.ground, normalMap: pwPaper.normal, normalScale: 0.35 })
+);
+pwGround.rotation.x = -Math.PI / 2;
+pwGround.receiveShadow = true;
+pwScene.add(pwGround);
+
+// 纸塔 + 彩色斜叶纸风车
+const pwTower = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 3.6, 10), paperMaterial({ color: "#efe3cb", normalMap: pwPaper.normal }));
+pwTower.position.set(-1.3, 1.8, 0); pwTower.castShadow = true;
+pwScene.add(pwTower);
+
+const pwRotor = new THREE.Group();
+pwRotor.position.set(-1.3, 3.6, 0.28);
+const pwCols = [C.blossom, C.heroHat, C.bamboo, C.heroTunic];
+for (let i = 0; i < 4; i++) {
+  const arm = new THREE.Group();
+  arm.rotation.z = (i * Math.PI) / 2;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.6, 0.06), paperMaterial({ color: pwCols[i], normalMap: pwPaper.normal }));
+  b.position.y = 0.95; b.rotation.y = 0.36; b.castShadow = true;
+  arm.add(b);
+  pwRotor.add(arm);
+}
+pwRotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12).rotateX(Math.PI / 2), paperMaterial({ color: "#fbf6ea" })));
+pwScene.add(pwRotor);
+
+// 纸艺小灯笼（遵循 paper-ui.md: 唯一发光物是透过薄纸的暖黄灯光 #ffc45a）
+const lanternMat = paperMaterial({ color: "#e8d2a6", emissive: "#ffc45a", emissiveIntensity: 0.25, normalMap: pwPaper.normal });
+const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.1, 8), lanternMat);
+lantern.position.set(2.5, 1.15, 0); lantern.castShadow = true;
+const lanternCap = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.14, 8), paperMaterial({ color: C.ink }));
+lanternCap.position.set(2.5, 1.72, 0);
+const lanternLight = new THREE.PointLight(0xffc45a, 0.6, 9);
+lanternLight.position.set(2.5, 1.2, 0.8);
+pwScene.add(lantern, lanternCap, lanternLight);
+
+const pwRibbons = Array.from({ length: 10 }, () => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.05), paperMaterial({ color: "#52899e" }));
+  m.position.set(-6 + Math.random() * 12, 1.6 + Math.random() * 2.8, 0.7 + Math.random() * 0.9);
+  pwScene.add(m);
+  return m;
+});
+
+function updatePinwheel() {
+  const w = Number(document.getElementById("windSlider").value);
+  pwRotor.rotation.z -= w * 0.034;
+  lanternMat.emissiveIntensity = 0.08 + (w / 10) * 1.4;
+  lanternLight.intensity = (w / 10) * 2.8;
+  pwRibbons.forEach(r => {
+    r.visible = w > 0;
+    r.position.x += 0.04 + w * 0.04;
+    if (r.position.x > 6) r.position.x = -6;
+  });
+  pwRenderer.render(pwScene, pwCamera);
+}
+
+/* ============================================================================
+   【舞台 4：3D 硫酸纸工程蓝图透视仪（Tracing-Paper X-Ray）】
+   ============================================================================ */
+const xrayEl = document.getElementById("xray3d");
+const xrayScene = new THREE.Scene();
+xrayScene.background = new THREE.Color("#23323e");
+
+const xrayCamera = new THREE.PerspectiveCamera(40, xrayEl.clientWidth / 235, 0.1, 50);
+xrayCamera.position.set(0, 1.7, 5.4);
+
+const xrayRenderer = new THREE.WebGLRenderer({ antialias: true });
+xrayRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+xrayRenderer.setSize(xrayEl.clientWidth, 235);
+xrayEl.appendChild(xrayRenderer.domElement);
+
+const xrayControls = new OrbitControls(xrayCamera, xrayRenderer.domElement);
+xrayControls.enableDamping = true;
+
+xrayScene.add(new THREE.HemisphereLight(0xfbf6ea, 0x2c3e4c, 1.1));
+const xSun = new THREE.DirectionalLight(0xffe4b8, 1.4);
+xSun.position.set(4, 6, 5);
+xrayScene.add(xSun);
+
+const xrayRoot = new THREE.Group();
+xrayScene.add(xrayRoot);
+
+const xFlowBits = Array.from({ length: 34 }, () => {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.11, 0.24),
+    new THREE.MeshBasicMaterial({ color: 0xf5dfb0, side: THREE.DoubleSide })
+  );
+  m.position.set((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3);
+  xrayScene.add(m);
+  return m;
+});
+
+let activeApp = null;
+let xrayRotor = null;
+const foundApps = new Set();
+
+function buildTracingPaperModel(app) {
+  while (xrayRoot.children.length) xrayRoot.remove(xrayRoot.children[0]);
+  // 半透明硫酸纸外壳
+  const tracingMat = new THREE.MeshLambertMaterial({
+    color: 0xf6eedb, transparent: true, opacity: 0.22, side: THREE.DoubleSide
+  });
+  const bladeMat = new THREE.MeshLambertMaterial({ color: app.color });
+  const rotor = new THREE.Group();
+
+  if (app.modelType === "axial" || app.modelType === "pc") {
+    xrayRoot.add(new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.72), tracingMat));
+    if (app.modelType === "pc") {
+      const finMat = new THREE.MeshLambertMaterial({ color: 0xd8d3c8, transparent: true, opacity: 0.55 });
+      for (let i = -5; i <= 5; i++) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.3, 0.8), finMat);
+        fin.position.set(i * 0.22, 0, -0.75);
+        xrayRoot.add(fin);
+      }
+    }
+    const n = app.modelType === "pc" ? 9 : 5;
+    for (let i = 0; i < n; i++) {
+      const g = new THREE.Group();
+      g.rotation.z = (i * Math.PI * 2) / n;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.96, 0.06), bladeMat);
+      b.position.y = 0.56; b.rotation.y = 0.45;
+      g.add(b); rotor.add(g);
+    }
+    rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.24, 12).rotateX(Math.PI / 2), bladeMat));
+    xrayRoot.add(rotor);
+  } else if (app.modelType === "dryer") {
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.78, 2.8, 20).rotateZ(Math.PI / 2), tracingMat);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 1.3, 12), tracingMat);
+    handle.position.set(-0.2, -1.0, 0); handle.rotation.z = 0.25;
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.05, 8, 20).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+    coil.position.x = 0.65;
+    xrayRoot.add(barrel, handle, coil);
+    rotor.position.x = -0.85;
+    for (let i = 0; i < 7; i++) {
+      const g = new THREE.Group(); g.rotation.x = (i * Math.PI * 2) / 7;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.22), bladeMat);
+      b.position.y = 0.3; b.rotation.z = 0.4;
+      g.add(b); rotor.add(g);
+    }
+    xrayRoot.add(rotor);
+  } else if (app.modelType === "centrifugal") {
+    xrayRoot.add(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 2.4, 20), tracingMat));
+    const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.1, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x86b385, wireframe: true }));
+    filter.position.y = -0.45;
+    xrayRoot.add(filter);
+    rotor.position.y = 0.45;
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI * 2) / 10;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.42), bladeMat);
+      b.position.set(Math.cos(a) * 0.62, 0, Math.sin(a) * 0.62);
+      b.rotation.y = -a + 0.45;
+      rotor.add(b);
+    }
+    xrayRoot.add(rotor);
+  } else if (app.modelType === "crossflow") {
+    xrayRoot.add(new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.15, 0.95), tracingMat));
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.14, 0.05), bladeMat);
+      b.position.set(0, Math.cos(a) * 0.36, Math.sin(a) * 0.36);
+      b.rotation.x = a;
+      rotor.add(b);
+    }
+    xrayRoot.add(rotor);
+  }
+
+  xFlowBits.forEach(m => m.material.color.set(app.color));
+  xrayRotor = rotor;
+}
+
+function updateXray() {
+  if (xrayRotor && activeApp) {
+    if (activeApp.modelType === "dryer" || activeApp.modelType === "crossflow") xrayRotor.rotation.x += activeApp.speed;
+    else if (activeApp.modelType === "centrifugal") xrayRotor.rotation.y += activeApp.speed;
+    else xrayRotor.rotation.z -= activeApp.speed;
+
+    xFlowBits.forEach(m => {
+      if (activeApp.flowDir === "z") { m.position.z += 0.07; if (m.position.z > 2.2) m.position.z = -2.2; }
+      else if (activeApp.flowDir === "x") { m.position.x += 0.09; if (m.position.x > 2.4) m.position.x = -2.0; }
+      else if (activeApp.flowDir === "up") { m.position.y += 0.06; if (m.position.y > 1.8) m.position.y = -1.5; }
+      else { m.position.y -= 0.05; m.position.z += 0.03; if (m.position.y < -1.5) { m.position.y = 0.6; m.position.z = -0.4; } }
+    });
+  }
+  xrayControls.update();
+  xrayRenderer.render(xrayScene, xrayCamera);
+}
+
+/* ============================================================================
+   【UI 事件与双轨科普切换】
+   ============================================================================ */
+function renderScienceModeContent() {
+  const sc = getScript();
+  document.getElementById("principleContainer").innerHTML = sc.principles[scienceMode].map(c => `
+    <div class="principle-card paper-sheet">
+      <span class="p-tag">${c.tag}</span>
+      <h3>${c.title}</h3>
+      <p>${c.text}</p>
+    </div>
+  `).join("");
+  document.getElementById("pinwheelDesc").textContent = sc.pinwheelDesc[scienceMode];
+  refreshLabReactionText();
+  updateTelemetry(lastTel.rpm, lastTel.windMs, lastTel.liftN, lastTel.loadN, lastTel.altM);
+  if (activeApp) {
+    const appData = sc.appliances[activeApp.id];
+    document.getElementById("xrayTypeBadge").textContent = appData.typeBadge;
+    document.getElementById("xrayName").textContent = appData.name;
+    document.getElementById("xrayDesc").textContent = scienceMode === "kids" ? appData.kids : appData.pro;
+    document.getElementById("quizQuestion").textContent = appData.quizQ;
+    document.getElementById("quizAnswer").textContent = (lang === "zh" ? "解析：" : "Answer: ") + appData.quizA;
+  }
+}
+
+let activeUnitKey = null;
+function applyLanguage() {
+  const t = UI_I18N[lang];
+  const sc = getScript();
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = lang === "zh" ? "救小猫！竹蜻蜓大冒险 — Papercraft 立体纸艺版" : "Save the Cat! Bamboo-Copter Adventure — Papercraft Edition";
+  document.getElementById("brandTitle").textContent = t.brandTitle;
+  document.getElementById("brandStamp").textContent = t.brandStamp;
+  document.getElementById("questKicker").textContent = lang === "zh" ? "POP-UP STORYBOOK · 第一幕" : "POP-UP STORYBOOK · ACT I";
+  document.querySelectorAll(".q-btn").forEach(b => {
+    const info = UNIT_HELP[lang][b.dataset.unit];
+    if (info) b.title = info.title;
+  });
+  if (activeUnitKey && document.getElementById("unitPopover").classList.contains("show")) {
+    const info = UNIT_HELP[lang][activeUnitKey];
+    document.getElementById("unitPopTitle").textContent = info.title;
+    document.getElementById("unitPopBody").textContent = info.body;
+  }
+  if (activeDialogueKey && document.getElementById("dialogueBox").classList.contains("show")) {
+    const d = sc.rpgDialogues[activeDialogueKey];
+    document.getElementById("dlgSpeaker").textContent = sc.npcName;
+    document.getElementById("dlgText").textContent = d.text;
+    const dlgBtn = document.querySelector("#dlgActions button");
+    if (dlgBtn) dlgBtn.textContent = d.btnLabel;
+  }
+  document.getElementById("nav1").textContent = t.nav1;
+  document.getElementById("nav2").textContent = t.nav2;
+  document.getElementById("nav3").textContent = t.nav3;
+  document.getElementById("nav4").textContent = t.nav4;
+  document.getElementById("modeKids").textContent = t.modeKids;
+  document.getElementById("modePro").textContent = t.modePro;
+  document.getElementById("langToggle").textContent = t.langToggle;
+  document.getElementById("voiceToggle").textContent = voiceEnabled ? t.voiceOn : t.voiceOff;
+  document.getElementById("soundToggle").textContent = soundEnabled ? t.soundOn : t.soundOff;
+
+  document.getElementById("slot-bamboo").textContent = t.slotBamboo;
+  document.getElementById("slot-stick").textContent = t.slotStick;
+  document.getElementById("slot-knife").textContent = t.slotKnife;
+  document.getElementById("btnRefold").textContent = t.btnRefold;
+  document.getElementById("rpgHint").textContent = t.rpgHint;
+
+  document.getElementById("orbitNote").textContent = t.orbitNote;
+  document.getElementById("labTitle").textContent = t.labTitle;
+  document.getElementById("cstep1").textContent = t.cstep1;
+  document.getElementById("cstep2").textContent = t.cstep2;
+  document.getElementById("cstep3").textContent = t.cstep3;
+  document.getElementById("cstep4").textContent = t.cstep4;
+  document.getElementById("lblSize").textContent = t.lblSize;
+  document.getElementById("lblAngle").textContent = t.lblAngle;
+  document.getElementById("lblDir").textContent = t.lblDir;
+  document.getElementById("lblSpeed").textContent = t.lblSpeed;
+
+  document.getElementById("btnSizeSmall").textContent = t.sizeMap.small;
+  document.getElementById("btnSizeMed").textContent = t.sizeMap.medium;
+  document.getElementById("btnSizeLarge").textContent = t.sizeMap.large;
+  document.getElementById("valSize").textContent = t.sizeMap[labState.size];
+  document.getElementById("btnAng0").textContent = t.angleMap[0];
+  document.getElementById("btnAng25").textContent = t.angleMap[25];
+  document.getElementById("btnAng65").textContent = t.angleMap[65];
+  document.getElementById("valAngle").textContent = t.angleMap[labState.angle];
+  document.getElementById("btnDirCcw").textContent = t.dirMap.ccw;
+  document.getElementById("btnDirCw").textContent = t.dirMap.cw;
+  document.getElementById("valDir").textContent = t.dirMap[labState.dir];
+  document.getElementById("btnSpdSlow").textContent = t.spdMap.slow;
+  document.getElementById("btnSpdMid").textContent = t.spdMap.mid;
+  document.getElementById("btnSpdFast").textContent = t.spdMap.fast;
+  document.getElementById("valSpeed").textContent = t.spdMap[labState.speed];
+
+  document.getElementById("rubPadTitle").textContent = t.rubPadTitle;
+  document.getElementById("rubEnergyText").textContent = t.rubIdle;
+  document.getElementById("rubHint").textContent = t.rubHint;
+  document.getElementById("lblXrayToggle").textContent = t.lblXrayToggle;
+  document.getElementById("lblSlowToggle").textContent = t.lblSlowToggle;
+  document.getElementById("btnLaunch").textContent = t.btnLaunch;
+  document.getElementById("btnResetLab").textContent = t.btnResetLab;
+  document.getElementById("btnNextStory").textContent = t.btnNextStory;
+  Object.entries(t.chips).forEach(([k, v]) => { document.getElementById("chip-" + k).textContent = v; });
+
+  document.getElementById("pwTitle").textContent = t.pwTitle;
+  document.getElementById("pwWindLabel").textContent = t.pwWindLabel;
+  const wv = Number(document.getElementById("windSlider").value);
+  document.getElementById("windValText").textContent = lang === "zh"
+    ? (wv === 0 ? "无风 · 发电 0.0 V" : `${wv} 级风 · 发电 ${wv.toFixed(1)} V`)
+    : (wv === 0 ? "Calm · 0.0 V" : `Wind Lv.${wv} · ${wv.toFixed(1)} V`);
+  document.getElementById("cmpCopter").innerHTML = t.cmpCopter;
+  document.getElementById("cmpPinwheel").innerHTML = t.cmpPinwheel;
+  document.getElementById("btnToStage4").textContent = t.btnToStage4;
+
+  document.getElementById("lifeTitle").textContent = t.lifeTitle;
+  document.getElementById("lifeSub").textContent = t.lifeSub;
+  document.getElementById("catAxial").textContent = t.catAxial;
+  document.getElementById("catCentri").textContent = t.catCentri;
+  document.getElementById("xrayHeadTitle").textContent = t.xrayHeadTitle;
+  document.getElementById("btnRevealAns").textContent = t.btnRevealAns;
+  document.getElementById("medalTitle").textContent = t.medalTitle;
+  document.getElementById("medalSub").textContent = t.medalSub;
+  document.getElementById("btnRestart").textContent = t.btnRestart;
+  document.getElementById("lifeProgress").textContent = lang === "zh" ? `已透视：${foundApps.size} / 5` : `Inspected: ${foundApps.size} / 5`;
+
+  document.querySelectorAll(".app-card").forEach(card => {
+    const id = card.dataset.id;
+    const app = sc.appliances[id];
+    const nameEl = card.querySelector("[data-app-name]");
+    const subEl = card.querySelector("[data-app-sub]");
+    if (nameEl) nameEl.textContent = app.name;
+    if (subEl && app.sub) subEl.textContent = app.sub;
+    card.querySelector(".app-status").textContent = foundApps.has(id) ? t.statusDone : t.statusTodo;
+  });
+
+  if (!activeApp) {
+    document.getElementById("xrayTypeBadge").textContent = lang === "zh" ? "等待选择" : "Select One";
+    document.getElementById("xrayName").textContent = lang === "zh" ? "点击左侧任意电器，透视内部纸艺扇叶" : "Click any appliance on the left to X-ray its blades";
+    document.getElementById("xrayDesc").textContent = lang === "zh"
+      ? "生活里藏着 5 位“竹蜻蜓的现代亲戚”——既有沿轴直吹的轴流风扇，也有能产生高风压穿透滤网的离心涡轮与贯流风轮。"
+      : "Discover 5 everyday cousins of the bamboo-copter—from straight-blowing axial fans to high-pressure centrifugal turbines!";
+  }
+  updateQuestHud();
+  renderScienceModeContent();
+}
+
+function switchStage(n) {
+  currentStage = n;
+  playFlap(0.4, true, 100 + n);
+  document.querySelectorAll(".stage-view").forEach(el => el.classList.remove("active"));
+  document.getElementById("stage" + n).classList.add("active");
+  [1, 2, 3, 4].forEach(i => {
+    const b = document.getElementById("nav" + i);
+    b.classList.toggle("active-tab", i === n);
+    b.classList.toggle("done-tab", completedStages.has(i));
+  });
+  handleResize();
+  if (n === 2) resetLab3D();
+}
+
+[1, 2, 3, 4].forEach(n => document.getElementById("nav" + n).addEventListener("click", () => switchStage(n)));
+document.getElementById("btnRefold").addEventListener("click", () => {
+  triggerBookOpen(false);
+  setTimeout(() => triggerBookOpen(true), 650);
+});
+
+document.getElementById("modeKids").addEventListener("click", () => {
+  scienceMode = "kids";
+  document.getElementById("modeKids").classList.add("active-tab");
+  document.getElementById("modePro").classList.remove("active-tab");
+  renderScienceModeContent();
+});
+document.getElementById("modePro").addEventListener("click", () => {
+  scienceMode = "pro";
+  document.getElementById("modePro").classList.add("active-tab");
+  document.getElementById("modeKids").classList.remove("active-tab");
+  renderScienceModeContent();
+});
+document.getElementById("langToggle").addEventListener("click", () => {
+  lang = lang === "zh" ? "en" : "zh";
+  playFlap(0.28, true, 120);
+  applyLanguage();
+});
+
+// 11-15 岁单位 ? 问号解释弹窗
+document.querySelectorAll(".q-btn").forEach(btn => {
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const key = btn.dataset.unit;
+    activeUnitKey = key;
+    const info = UNIT_HELP[lang][key];
+    document.getElementById("unitPopTitle").textContent = info.title;
+    document.getElementById("unitPopBody").textContent = info.body;
+    document.getElementById("unitPopover").classList.add("show");
+    playFlap(0.2, true, 125);
+  });
+});
+document.getElementById("unitPopClose").addEventListener("click", () => {
+  activeUnitKey = null;
+  document.getElementById("unitPopover").classList.remove("show");
+});
+
+// 亲手搓杆互动发射区（按住左右快速摩擦实时蓄力并带动 3D 竹蜻蜓预旋转，松手起飞！）
+let rubbing = false, lastRubX = 0, rubEnergy = 0;
+const rubPad = document.getElementById("rubPad");
+const rubFill = document.getElementById("rubFill");
+const rubEnergyText = document.getElementById("rubEnergyText");
+
+function setSpeedBtn(val) {
+  labState.speed = val;
+  document.querySelectorAll("#grpSpeed .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === val));
+  document.getElementById("valSpeed").textContent = UI_I18N[lang].spdMap[val];
+}
+rubPad.addEventListener("pointerdown", e => {
+  rubbing = true; lastRubX = e.clientX; rubEnergy = 0;
+  rubPad.setPointerCapture(e.pointerId);
+  resetLab3D();
+});
+rubPad.addEventListener("pointermove", e => {
+  if (!rubbing) return;
+  const dx = Math.abs(e.clientX - lastRubX);
+  lastRubX = e.clientX;
+  if (dx > 2) {
+    rubEnergy = Math.min(100, rubEnergy + dx * 0.45);
+    rubFill.style.width = `${rubEnergy.toFixed(0)}%`;
+    copter3D.rotation.y += (labState.dir === "cw" ? -1 : 1) * dx * 0.04;
+    const spdVal = rubEnergy < 36 ? "slow" : rubEnergy < 75 ? "mid" : "fast";
+    setSpeedBtn(spdVal);
+    rubEnergyText.textContent = `${UI_I18N[lang].spdMap[spdVal]} (${Math.round(rubEnergy)}%)`;
+  }
+});
+rubPad.addEventListener("pointerup", () => {
+  if (!rubbing) return;
+  rubbing = false;
+  if (rubEnergy > 12) launchCopter3D();
+  setTimeout(() => { rubFill.style.width = "0%"; rubEnergyText.textContent = UI_I18N[lang].rubIdle; }, 500);
+});
+
+document.getElementById("soundToggle").addEventListener("click", e => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? UI_I18N[lang].soundOn : UI_I18N[lang].soundOff;
+  e.target.classList.toggle("moss", soundEnabled);
+});
+document.getElementById("voiceToggle").addEventListener("click", e => {
+  voiceEnabled = !voiceEnabled;
+  e.target.textContent = voiceEnabled ? UI_I18N[lang].voiceOn : UI_I18N[lang].voiceOff;
+  e.target.classList.toggle("teal", voiceEnabled);
+  if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+
+function bindSeg(groupId, prop, labelId, mapKey) {
+  const grp = document.getElementById(groupId);
+  grp.querySelectorAll(".seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      grp.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      labState[prop] = prop === "angle" ? Number(btn.dataset.val) : btn.dataset.val;
+      document.getElementById(labelId).textContent = UI_I18N[lang][mapKey][btn.dataset.val];
+      if (prop === "size") craftProgress.size = true;
+      if (prop === "angle") craftProgress.angle = true;
+      if (prop === "dir") craftProgress.dir = true;
+      updateCraftSteps();
+      playFlap(0.22, true, 80);
+      resetLab3D();
+    });
+  });
+}
+bindSeg("grpSize", "size", "valSize", "sizeMap");
+bindSeg("grpAngle", "angle", "valAngle", "angleMap");
+bindSeg("grpDir", "dir", "valDir", "dirMap");
+bindSeg("grpSpeed", "speed", "valSpeed", "spdMap");
+
+document.getElementById("btnLaunch").addEventListener("click", launchCopter3D);
+document.getElementById("btnResetLab").addEventListener("click", () => {
+  resetLab3D();
+  labCamera.position.set(1.5, 6.2, 14.5);
+  labControls.target.set(1.2, 3.6, 0);
+});
+document.getElementById("btnNextStory").addEventListener("click", () => switchStage(3));
+document.getElementById("btnToStage4").addEventListener("click", () => switchStage(4));
+
+document.getElementById("windSlider").addEventListener("input", e => {
+  const v = Number(e.target.value);
+  document.getElementById("windValText").textContent = lang === "zh"
+    ? (v === 0 ? "无风 · 发电 0.0 V" : `${v} 级风 · 发电 ${v.toFixed(1)} V`)
+    : (v === 0 ? "Calm · 0.0 V" : `Wind Lv.${v} · ${v.toFixed(1)} V`);
+  completedStages.add(3);
+});
+
+document.querySelectorAll(".app-card").forEach(card => {
+  card.addEventListener("click", () => {
+    const id = card.dataset.id;
+    const appData = getScript().appliances[id];
+    activeApp = { id, ...appData };
+    foundApps.add(id);
+    document.querySelectorAll(".app-card").forEach(c => c.classList.remove("active"));
+    card.classList.add("active", "found");
+    card.querySelector(".app-status").textContent = UI_I18N[lang].statusDone;
+    playFlap(0.3, true, 90);
+
+    document.getElementById("xrayTypeBadge").textContent = appData.typeBadge;
+    document.getElementById("xrayName").textContent = appData.name;
+    const desc = scienceMode === "kids" ? appData.kids : appData.pro;
+    document.getElementById("xrayDesc").textContent = desc;
+    speakText(desc);
+
+    document.getElementById("quizQuestion").textContent = appData.quizQ;
+    const ans = document.getElementById("quizAnswer");
+    ans.textContent = (lang === "zh" ? "解析：" : "Answer: ") + appData.quizA;
+    ans.classList.remove("show");
+    document.getElementById("quizBox").classList.add("show");
+
+    buildTracingPaperModel(appData);
+    document.getElementById("lifeProgress").textContent = lang === "zh" ? `已透视：${foundApps.size} / 5` : `Inspected: ${foundApps.size} / 5`;
+    if (foundApps.size === 5) {
+      completedStages.add(4);
+      document.getElementById("medalBanner").classList.add("show");
+      playFlap(0.7, true, 99);
+    }
+  });
+});
+
+document.getElementById("btnRevealAns").addEventListener("click", () => {
+  document.getElementById("quizAnswer").classList.toggle("show");
+  playFlap(0.2, true, 95);
+});
+
+document.getElementById("btnRestart").addEventListener("click", () => {
+  playerDoll.position.set(-8.5, 0, 3.5);
+  rpgState.target.set(-8.5, 0, 3.5);
+  rpgState.questAccepted = false;
+  rpgState.talkedNearNpc = false;
+  rpgState.items.forEach(i => {
+    i.got = false; i.mesh.visible = true;
+    document.getElementById("slot-" + i.id).classList.remove("got");
+  });
+  foundApps.clear();
+  document.querySelectorAll(".app-card").forEach(c => {
+    c.classList.remove("found", "active");
+    c.querySelector(".app-status").textContent = UI_I18N[lang].statusTodo;
+  });
+  document.getElementById("lifeProgress").textContent = lang === "zh" ? "已透视：0 / 5" : "Inspected: 0 / 5";
+  document.getElementById("medalBanner").classList.remove("show");
+  updateQuestHud();
+  resetLab3D();
+  switchStage(1);
+  triggerBookOpen(false);
+  setTimeout(() => triggerBookOpen(true), 500);
+});
+
+function handleResize() {
+  if (rpgEl.clientWidth > 0) {
+    rpgCamera.aspect = rpgEl.clientWidth / 570;
+    rpgCamera.updateProjectionMatrix();
+    rpgPost.setSize(rpgEl.clientWidth, 570);
+  }
+  if (labEl.clientWidth > 0) {
+    labCamera.aspect = labEl.clientWidth / 470;
+    labCamera.updateProjectionMatrix();
+    labRenderer.setSize(labEl.clientWidth, 470);
+  }
+  if (pwEl.clientWidth > 0) {
+    pwCamera.aspect = pwEl.clientWidth / 310;
+    pwCamera.updateProjectionMatrix();
+    pwRenderer.setSize(pwEl.clientWidth, 310);
+  }
+  if (xrayEl.clientWidth > 0) {
+    xrayCamera.aspect = xrayEl.clientWidth / 235;
+    xrayCamera.updateProjectionMatrix();
+    xrayRenderer.setSize(xrayEl.clientWidth, 235);
+  }
+}
+window.addEventListener("resize", handleResize);
+
+/* ============================================================================
+   【初始化与固定上限步长主循环（遵循 SKILL.md Section 9: dt <= 0.05）】
+   ============================================================================ */
+document.getElementById("labNpcAvatar").innerHTML = getPaperAvatarSvg("happy");
+applyLanguage();
+updateCraftSteps();
+applyCopterShape();
+handleResize();
+
+let lastT = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  lastT = now;
+  const t = now / 1000;
+  if (currentStage === 1) updateRpg(dt, t);
+  else if (currentStage === 2) updateLab(dt, t);
+  else if (currentStage === 3) updatePinwheel();
+  else if (currentStage === 4) updateXray();
+}
+requestAnimationFrame(animate);
+</script>
+
+<script>
+if (location.protocol === "file:") {
+  document.getElementById("serverTip").style.display = "block";
+}
+</script>
+</body>
+</html>
