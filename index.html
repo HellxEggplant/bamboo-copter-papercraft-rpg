@@ -620,6 +620,133 @@
     font-size: 13px;
     line-height: 1.6;
   }
+
+  /* ========== 前置立体书封面资源加载页 ========== */
+  .loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--paper), var(--surround);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: transform 0.72s cubic-bezier(.65, 0, .35, 1), opacity 0.55s ease;
+  }
+  .loader-overlay.closing {
+    transform: translateY(-105vh) rotate(-2deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .loader-book {
+    width: 100%;
+    max-width: 520px;
+    padding: 14px;
+  }
+  .loader-inner {
+    border: 2px solid rgba(74, 49, 33, 0.72);
+    outline: 1px solid rgba(74, 49, 33, 0.32);
+    outline-offset: -6px;
+    background: var(--paper), var(--page-alt);
+    padding: 30px 28px 26px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .loader-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    border-bottom: 1.5px dashed var(--accent);
+    padding-bottom: 3px;
+  }
+  .loader-emblem {
+    width: 94px; height: 94px;
+    background: var(--core);
+    border-radius: 4px;
+    box-shadow: var(--cut), 2px 3px 0 var(--edge), 4px 6px 12px rgba(74,49,33,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .loader-emblem svg { width: 76px; height: 76px; }
+  .loader-spin {
+    transform-origin: 40px 26px;
+    animation: copterSpin 2.2s linear infinite;
+  }
+  @keyframes copterSpin {
+    0% { transform: scaleX(1); }
+    25% { transform: scaleX(0.2); }
+    50% { transform: scaleX(-1); }
+    75% { transform: scaleX(0.2); }
+    100% { transform: scaleX(1); }
+  }
+  .loader-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+  .loader-sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .loader-bar-wrap {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .loader-bar-track {
+    width: 100%;
+    height: 16px;
+    background: var(--page);
+    border: 1.5px solid var(--ink);
+    box-shadow: inset 1px 1px 3px rgba(74,49,33,0.2);
+    overflow: hidden;
+  }
+  .loader-bar-fill {
+    height: 100%;
+    width: 8%;
+    background: repeating-linear-gradient(
+      -45deg,
+      #537a52,
+      #537a52 10px,
+      #689166 10px,
+      #689166 20px
+    );
+    transition: width 0.28s ease;
+  }
+  .loader-status {
+    margin-top: 7px;
+    font-size: 12.5px;
+    font-style: italic;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+  }
+  .loader-picks {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .loader-start-btn {
+    margin-top: 4px;
+    width: 100%;
+    padding: 12px 18px;
+    font-size: 15px;
+    display: none;
+  }
+  .loader-start-btn.ready {
+    display: inline-flex;
+    animation: sheetTurn 0.35s ease;
+  }
 </style>
 
 <!-- 使用 papercraft 官方测试版本 three@0.187.0 + 本地 papercraft/lib/ 引擎 -->
@@ -634,6 +761,46 @@
 </script>
 </head>
 <body>
+
+  <!-- 前置立体书封面资源加载页 -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-book paper-sheet">
+      <div class="loader-inner">
+        <div class="loader-kicker" id="loaderKicker">HANDCRAFTED POP-UP SCIENCE BOOK</div>
+        <div class="loader-emblem">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="37" y="26" width="6" height="44" rx="2" fill="#b7824f" stroke="#4a3121" stroke-width="1.8"/>
+            <line x1="37" y1="40" x2="43" y2="40" stroke="#6d4b34" stroke-width="2"/>
+            <line x1="37" y1="54" x2="43" y2="54" stroke="#6d4b34" stroke-width="2"/>
+            <g class="loader-spin">
+              <path d="M10 24 Q25 18 40 24 Q55 30 70 24 L70 30 Q55 34 40 29 Q25 24 10 30 Z" fill="#6f9960" stroke="#4a3121" stroke-width="1.8"/>
+            </g>
+            <circle cx="40" cy="26" r="4.5" fill="#d8a74a" stroke="#4a3121" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <h1 class="loader-title" id="loaderTitle">救小猫 · 竹蜻蜓大冒险</h1>
+        <p class="loader-sub" id="loaderSub">Papercraft 立体纸艺互动科普 RPG · 正在为你裁切卡纸、调制水彩与预载绘本语音…</p>
+
+        <div class="loader-bar-wrap">
+          <div class="loader-bar-track">
+            <div class="loader-bar-fill" id="loaderFill"></div>
+          </div>
+          <div class="loader-status">
+            <span id="loaderStatusText">正在加载 3D 纸艺引擎…</span>
+            <span id="loaderPct">8%</span>
+          </div>
+        </div>
+
+        <div class="loader-picks">
+          <button class="pbtn active-tab" id="ldModeKids" style="padding:5px 10px; font-size:12px;">启蒙版 7-10岁</button>
+          <button class="pbtn" id="ldModePro" style="padding:5px 10px; font-size:12px;">进阶版 11-15岁</button>
+          <button class="pbtn teal" id="ldLangToggle" style="padding:5px 10px; font-size:12px;">EN / 中文</button>
+        </div>
+
+        <button class="pbtn primary loader-start-btn" id="btnStartBook">翻开立体书 · 开始冒险 →</button>
+      </div>
+    </div>
+  </div>
 
   <div class="server-tip" id="serverTip">
     ⚠️ 检测到以 <code>file://</code> 本地方式打开，浏览器会拦截本地 ES 模块导入（<code>./papercraft/lib/</code>）。请在项目目录运行 <code>python3 -m http.server 8000</code> 后访问 <strong>http://localhost:8000</strong> 即可体验完整 Papercraft 立体纸艺世界！
@@ -2036,8 +2203,7 @@ function triggerBookOpen(open = true) {
   });
   playFlap(0.65, open, 12);
 }
-// 初始折起入场！
-setTimeout(() => triggerBookOpen(true), 120);
+// 保持合起状态，等用户从前置封面点击“翻开立体书”时再在眼前弹起！
 
 window.addEventListener("keydown", e => {
   rpgState.keys[e.code] = true;
@@ -3247,6 +3413,91 @@ applyLanguage();
 updateCraftSteps();
 applyCopterShape();
 handleResize();
+
+/* ============================================================================
+   【前置立体书封面加载控制器：分阶段反馈 + 预缓存首批 Edge-TTS 语音 + 翻书入场】
+   ============================================================================ */
+function setLoaderProgress(pct, zhMsg, enMsg) {
+  document.getElementById("loaderFill").style.width = `${pct}%`;
+  document.getElementById("loaderPct").textContent = `${pct}%`;
+  document.getElementById("loaderStatusText").textContent = lang === "zh" ? zhMsg : enMsg;
+}
+
+function syncLoaderLang() {
+  const zh = lang === "zh";
+  document.getElementById("loaderTitle").textContent = zh ? "救小猫 · 竹蜻蜓大冒险" : "Save the Cat · Bamboo-Copter RPG";
+  document.getElementById("loaderSub").textContent = zh
+    ? "Papercraft 立体纸艺互动科普 RPG · 手工卡纸、两阶段气动物理与双语绘本配音"
+    : "Papercraft 3D Interactive Science RPG · Cardstock Diorama, Lift Physics & Neural Audio";
+  document.getElementById("ldModeKids").textContent = UI_I18N[lang].modeKids;
+  document.getElementById("ldModePro").textContent = UI_I18N[lang].modePro;
+  document.getElementById("ldLangToggle").textContent = UI_I18N[lang].langToggle;
+  document.getElementById("btnStartBook").textContent = zh ? "翻开立体书 · 开始冒险 →" : "Open Pop-Up Book · Start Adventure →";
+  if (loaderDone) {
+    document.getElementById("loaderStatusText").textContent = zh ? "所有纸艺与语音资源已就绪！" : "All papercraft & audio assets ready!";
+  }
+}
+
+document.getElementById("ldModeKids").addEventListener("click", () => {
+  scienceMode = "kids";
+  document.getElementById("ldModeKids").classList.add("active-tab");
+  document.getElementById("ldModePro").classList.remove("active-tab");
+  document.getElementById("modeKids").classList.add("active-tab");
+  document.getElementById("modePro").classList.remove("active-tab");
+  renderScienceModeContent();
+});
+document.getElementById("ldModePro").addEventListener("click", () => {
+  scienceMode = "pro";
+  document.getElementById("ldModePro").classList.add("active-tab");
+  document.getElementById("ldModeKids").classList.remove("active-tab");
+  document.getElementById("modePro").classList.add("active-tab");
+  document.getElementById("modeKids").classList.remove("active-tab");
+  renderScienceModeContent();
+});
+document.getElementById("ldLangToggle").addEventListener("click", () => {
+  lang = lang === "zh" ? "en" : "zh";
+  applyLanguage();
+  syncLoaderLang();
+});
+
+let loaderDone = false;
+async function runPreloadSequence() {
+  setLoaderProgress(32, "正在彩印水彩草地与立体竹林村落…", "Printing watercolour meadow & bamboo village…");
+  await new Promise(r => setTimeout(r, 180));
+  setLoaderProgress(64, "正在装配 3D 竹蜻蜓工坊与硫酸纸蓝图…", "Assembling 3D workshop & tracing-paper blueprints…");
+  await new Promise(r => setTimeout(r, 180));
+  setLoaderProgress(82, "正在预载 Edge-TTS 双语绘本语音…", "Preloading Edge-TTS storybook voiceovers…");
+
+  // 预拉取首批核心 MP3（带 2.5s 超时兜底，确保弱网或离线也能秒进）
+  const preloadClips = [
+    "./assets/audio/zh/rpg_intro.mp3",
+    "./assets/audio/zh/rpg_needMore.mp3",
+    "./assets/audio/zh/rpg_readyToCraft.mp3",
+    "./assets/audio/en/rpg_intro.mp3"
+  ];
+  const fetchWithTimeout = (url) => Promise.race([
+    fetch(url).then(r => r.arrayBuffer()).catch(() => null),
+    new Promise(r => setTimeout(r, 2500))
+  ]);
+  await Promise.all(preloadClips.map(fetchWithTimeout));
+
+  loaderDone = true;
+  setLoaderProgress(100, "所有纸艺与语音资源已就绪！", "All papercraft & audio assets ready!");
+  document.getElementById("btnStartBook").classList.add("ready");
+}
+runPreloadSequence();
+
+document.getElementById("btnStartBook").addEventListener("click", () => {
+  unlockPaperAudio();
+  const overlay = document.getElementById("loaderOverlay");
+  overlay.classList.add("closing");
+  playFlap(0.75, true, 1);
+  setTimeout(() => {
+    overlay.style.display = "none";
+    handleResize();
+    triggerBookOpen(true);
+  }, 420);
+});
 
 let lastT = performance.now();
 function animate(now) {
