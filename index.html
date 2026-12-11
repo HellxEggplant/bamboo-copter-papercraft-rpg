@@ -823,6 +823,7 @@
       <button class="pbtn" id="modePro">进阶版 11-15岁</button>
       <button class="pbtn teal" id="langToggle">EN / 中文</button>
       <button class="pbtn teal" id="voiceToggle">语音：开</button>
+      <button class="pbtn moss" id="bgmToggle">音乐：开</button>
       <button class="pbtn moss" id="soundToggle">纸声：开</button>
     </div>
   </header>
@@ -1161,6 +1162,7 @@ import {
   PaperPost
 } from "papercraft/lib/paperkit-3d.js";
 import { PaperSound } from "papercraft/lib/paper-sound.js";
+import { FeltPianoPlayer } from "papercraft/lib/paper-music.js";
 
 /* ============================================================================
    【人的创意核心区 — CREATIVE_SCRIPT】
@@ -1385,6 +1387,7 @@ try {
 const paperSfx = new PaperSound();
 let soundEnabled = true;
 let voiceEnabled = true;
+let bgmEnabled = true;
 let scienceMode = "kids";
 let currentStage = 1;
 const completedStages = new Set();
@@ -1543,7 +1546,7 @@ const UI_I18N = {
     brandTitle: "救小猫 · 竹蜻蜓大冒险", brandStamp: "PAPERCRAFT 立体纸艺版",
     nav1: "一 · 纸艺村落", nav2: "二 · 竹蜻蜓工坊", nav3: "三 · 原理与小风车", nav4: "四 · 旋转力蓝图",
     modeKids: "启蒙版 7-10岁", modePro: "进阶版 11-15岁", langToggle: "EN / 中文",
-    voiceOn: "语音：开", voiceOff: "语音：关", soundOn: "纸声：开", soundOff: "纸声：关",
+    voiceOn: "语音：开", voiceOff: "语音：关", bgmOn: "音乐：开", bgmOff: "音乐：关", soundOn: "纸声：开", soundOff: "纸声：关",
     slotBamboo: "竹片", slotStick: "圆木棍", slotKnife: "雕刻刀", btnRefold: "重播立体书折起",
     rpgHint: "WASD / 方向键行走 · 点击彩印地面留下墨水环并前往",
     orbitNote: "拖拽鼠标可 360° 环视纸艺模型",
@@ -1579,7 +1582,7 @@ const UI_I18N = {
     brandTitle: "Save the Cat · Bamboo-Copter RPG", brandStamp: "PAPERCRAFT EDITION",
     nav1: "1. Paper Village", nav2: "2. Copter Workshop", nav3: "3. Science & Pinwheel", nav4: "4. Daily Blueprints",
     modeKids: "Kids (7–10)", modePro: "Pro (11–15)", langToggle: "中文 / EN",
-    voiceOn: "Voice: ON", voiceOff: "Voice: OFF", soundOn: "Paper SFX: ON", soundOff: "Paper SFX: OFF",
+    voiceOn: "Voice: ON", voiceOff: "Voice: OFF", bgmOn: "BGM: ON", bgmOff: "BGM: OFF", soundOn: "Paper SFX: ON", soundOff: "Paper SFX: OFF",
     slotBamboo: "Bamboo", slotStick: "Rod", slotKnife: "Knife", btnRefold: "Replay Pop-Up Fold",
     rpgHint: "WASD / Arrows to walk · Click the printed meadow to walk there",
     orbitNote: "Drag to orbit 360° around the paper model",
@@ -1640,6 +1643,74 @@ if ("speechSynthesis" in window) {
     preferredEnVoice = pickBestVoice("en");
   };
 }
+// 双轨背景音乐系统：优先加载 Google Lyria 3.5 生成的 bgm_lyria.mp3；
+// 若尚未生成，自动无缝启用 Papercraft 内置的五声音阶毛毡钢琴绘本配乐（支持说话自动闪避压低音量）
+const BAMBOO_SCORE = {
+  bpm: 78,
+  gain: 0.34,
+  seed: 29,
+  bars: [
+    { chord: [60, 64, 67], bass: [[0, 48], [2, 55]], melody: [[0, 72], [1.5, 74], [2, 76], [3, 79]] },
+    { chord: [57, 60, 64], bass: [[0, 45], [2, 52]], melody: [[0, 76], [1, 74], [2, 72], [3, 69]] },
+    { chord: [53, 57, 60], bass: [[0, 41], [2, 48]], melody: [[0, 69], [1, 72], [2, 74], [3, 76]] },
+    { chord: [55, 59, 62], bass: [[0, 43], [2, 50]], melody: [[0, 74], [2, 72], [3, 74]] },
+    { chord: [60, 64, 67], bass: [[0, 48], [2, 55]], melody: [[0, 76], [1, 79], [2, 81], [3, 79]] },
+    { chord: [57, 60, 64], bass: [[0, 45], [2, 52]], melody: [[0, 76], [1.5, 74], [2, 72], [3, 69]] },
+    { chord: [53, 57, 62], bass: [[0, 41], [2, 48]], melody: [[0, 74], [1, 72], [2, 69], [3, 67]] },
+    { chord: [60, 64, 67], bass: [[0, 48], [2, 55]], melody: [[0, 72], [2, 76], [3, 72]] }
+  ]
+};
+const feltPiano = new FeltPianoPlayer(BAMBOO_SCORE);
+const bgmAudio = new Audio("./assets/audio/bgm_lyria.mp3");
+bgmAudio.loop = true;
+bgmAudio.volume = 0.26;
+let bgmStarted = false;
+let bgmMode = "none"; // "lyria" | "felt" | "none"
+
+async function startBgm() {
+  if (!bgmEnabled) return;
+  bgmStarted = true;
+  if (bgmMode === "lyria") {
+    bgmAudio.volume = currentVoiceAudio ? 0.08 : 0.26;
+    bgmAudio.play().catch(() => {});
+    return;
+  }
+  if (bgmMode === "felt") {
+    feltPiano.setMuted(false);
+    feltPiano.start();
+    return;
+  }
+  // 首次启动：优先探测 bgm_lyria.mp3 是否存在，否则无缝切换毛毡钢琴
+  try {
+    const res = await fetch("./assets/audio/bgm_lyria.mp3", { method: "HEAD" });
+    if (res.ok) {
+      bgmMode = "lyria";
+      bgmAudio.volume = currentVoiceAudio ? 0.08 : 0.26;
+      await bgmAudio.play();
+      return;
+    }
+  } catch (_) {}
+  bgmMode = "felt";
+  feltPiano.unlock();
+  feltPiano.setMuted(false);
+  feltPiano.start();
+}
+
+function stopBgm() {
+  if (bgmMode === "lyria") bgmAudio.pause();
+  else if (bgmMode === "felt") feltPiano.setMuted(true);
+}
+
+function duckBgm(ducked) {
+  if (!bgmStarted || !bgmEnabled) return;
+  if (bgmMode === "lyria") {
+    bgmAudio.volume = ducked ? 0.08 : 0.26;
+  } else if (bgmMode === "felt" && feltPiano.ctx && feltPiano.chain) {
+    const target = ducked ? 0.11 : BAMBOO_SCORE.gain;
+    feltPiano.chain.master.gain.setTargetAtTime(target, feltPiano.ctx.currentTime, 0.08);
+  }
+}
+
 let currentVoiceAudio = null;
 function stopVoice() {
   if (currentVoiceAudio) {
@@ -1647,6 +1718,7 @@ function stopVoice() {
     currentVoiceAudio.currentTime = 0;
     currentVoiceAudio = null;
   }
+  duckBgm(false);
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 function playVoiceClip(clipId, fallbackText = "") {
@@ -1656,7 +1728,15 @@ function playVoiceClip(clipId, fallbackText = "") {
   const audio = new Audio(src);
   currentVoiceAudio = audio;
   audio.volume = 0.95;
+  duckBgm(true);
+  audio.addEventListener("ended", () => {
+    if (currentVoiceAudio === audio) {
+      currentVoiceAudio = null;
+      duckBgm(false);
+    }
+  });
   audio.play().catch(() => {
+    duckBgm(false);
     if (fallbackText) speakText(fallbackText);
   });
 }
@@ -3089,6 +3169,7 @@ function applyLanguage() {
   document.getElementById("modePro").textContent = t.modePro;
   document.getElementById("langToggle").textContent = t.langToggle;
   document.getElementById("voiceToggle").textContent = voiceEnabled ? t.voiceOn : t.voiceOff;
+  document.getElementById("bgmToggle").textContent = bgmEnabled ? t.bgmOn : t.bgmOff;
   document.getElementById("soundToggle").textContent = soundEnabled ? t.soundOn : t.soundOff;
 
   document.getElementById("slot-bamboo").textContent = t.slotBamboo;
@@ -3279,6 +3360,13 @@ document.getElementById("voiceToggle").addEventListener("click", e => {
   e.target.textContent = voiceEnabled ? UI_I18N[lang].voiceOn : UI_I18N[lang].voiceOff;
   e.target.classList.toggle("teal", voiceEnabled);
   if (!voiceEnabled) stopVoice();
+});
+document.getElementById("bgmToggle").addEventListener("click", e => {
+  bgmEnabled = !bgmEnabled;
+  e.target.textContent = bgmEnabled ? UI_I18N[lang].bgmOn : UI_I18N[lang].bgmOff;
+  e.target.classList.toggle("moss", bgmEnabled);
+  if (bgmEnabled) startBgm();
+  else stopBgm();
 });
 
 function bindSeg(groupId, prop, labelId, mapKey) {
@@ -3489,6 +3577,7 @@ runPreloadSequence();
 
 document.getElementById("btnStartBook").addEventListener("click", () => {
   unlockPaperAudio();
+  startBgm();
   const overlay = document.getElementById("loaderOverlay");
   overlay.classList.add("closing");
   playFlap(0.75, true, 1);
