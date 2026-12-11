@@ -6,15 +6,18 @@
 
 ---
 
-## 📸 实机画面截图
+## 📸 全屏实机画面截图（1440×900）
+
+### 0. 立体书封面与前置资源加载页（支持封面预选年龄段与中/英文）
+![Papercraft Storybook Cover](docs/screenshots/cover-loader.png)
 
 ### 1. 立体纸艺村落 RPG（折纸弹起 + 移轴微距镜头 + 采集任务）
 ![Papercraft 3D Village](docs/screenshots/stage1-village.png)
 
-### 2. 跟着做 · 竹蜻蜓动手工坊（4 步引导 + 亲手搓杆发射 + 两阶段救猫物理）
+### 2. 跟着做 · 竹蜻蜓动手工坊（4 步引导 + 亲手搓杆 + 救猫居中特写）
 ![Bamboo-Copter Hands-On Workshop](docs/screenshots/stage2-workshop.png)
 
-### 3. 生活旋转力侦探 · 硫酸纸 3D 蓝图透视仪（支持中/英文双语一键切换）
+### 3. 生活旋转力侦探 · 硫酸纸 3D 蓝图透视仪
 ![Everyday Spin Detective Blueprints](docs/screenshots/stage4-blueprints.png)
 
 ---
