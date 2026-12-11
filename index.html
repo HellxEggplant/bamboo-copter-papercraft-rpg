@@ -2718,6 +2718,7 @@ function resetLab3D() {
   copter3D.rotation.set(0, 0, 0);
   labCat.position.set(4.6, 6.4, -1.0);
   labCat.rotation.set(0, 0, 0);
+  labCat.scale.setScalar(0.85);
   applyCopterShape();
   updateTelemetry(0, 0, 0, 0.18, 0);
 }
@@ -2813,23 +2814,34 @@ function updateLab(dt, t) {
         : Math.max(3.1, 4.7 - (st - 1.0) * 1.9);
       curRpm = labState.targetRpm; curWind = 2.1; curLift = labState.liftN;
     } else if (o === "success") {
-      // 【两阶段完美演出】：0~1.8s 升空冲上树梢；1.8s 钓住小猫；1.8~4.6s 像降落伞一样缓慢安全飘落！
+      // 【两阶段完美演出】：0~1.6s 升空冲上树梢；1.6s 钓住小猫；1.6~4.4s 像降落伞一样斜向缓缓飘落到屏幕正中央！
       spinVel = -0.65 * slow; windDir = -1;
-      if (st < 1.8) {
-        const p = st / 1.8;
+      if (st < 1.6) {
+        const p = st / 1.6;
         copter3D.position.x = THREE.MathUtils.lerp(-1.4, 4.6, p);
         copter3D.position.y = THREE.MathUtils.lerp(3.6, 10.6, p);
         copter3D.position.z = THREE.MathUtils.lerp(0, -1.0, p);
         currentLoad = 0.18;
-      } else {
-        const dp = Math.min(1, (st - 1.8) / 2.8);
+      } else if (st < 4.4) {
+        const dp = (st - 1.6) / 2.8;
+        const ease = dp * dp * (3 - 2 * dp);
         currentLoad = 0.50;
-        const yNow = THREE.MathUtils.lerp(10.6, 4.3, dp);
         const sway = Math.sin(st * 3.2) * (1 - dp) * 0.35;
-        copter3D.position.set(4.6 + sway, yNow, -1.0);
-        // 小猫牢牢抱住下方小鱼干一起缓慢飘落！
-        labCat.position.set(4.6 + sway, yNow - 4.3, -1.0);
-        spinVel = dp < 1 ? -0.45 * slow : -0.08 * slow;
+        const xNow = THREE.MathUtils.lerp(4.6, 1.2, ease) + sway;
+        const yNow = THREE.MathUtils.lerp(10.6, 5.4, ease);
+        const zNow = THREE.MathUtils.lerp(-1.0, 3.2, ease);
+        copter3D.position.set(xNow, yNow, zNow);
+        labCat.position.set(xNow, yNow - 4.1, zNow);
+        labCat.scale.setScalar(THREE.MathUtils.lerp(0.85, 1.22, ease));
+        spinVel = -0.46 * slow;
+      } else {
+        // 到达屏幕正中央特写区：小猫开心轻跃摇尾展示！
+        currentLoad = 0.50;
+        const hop = Math.abs(Math.sin((st - 4.4) * 3.8)) * 0.28;
+        copter3D.position.set(1.2, 5.4 + hop * 0.4, 3.2);
+        labCat.position.set(1.2, 1.3 + hop, 3.2);
+        labCat.scale.setScalar(1.22);
+        spinVel = -0.14 * slow;
       }
       curRpm = labState.targetRpm; curWind = 5.4; curLift = labState.liftN;
     } else if (o === "flyaway") {
