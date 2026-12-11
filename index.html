@@ -655,7 +655,7 @@
       <button class="pbtn active-tab" id="modeKids">启蒙版 7-10岁</button>
       <button class="pbtn" id="modePro">进阶版 11-15岁</button>
       <button class="pbtn teal" id="langToggle">EN / 中文</button>
-      <button class="pbtn" id="voiceToggle">语音：关</button>
+      <button class="pbtn teal" id="voiceToggle">语音：开</button>
       <button class="pbtn moss" id="soundToggle">纸声：开</button>
     </div>
   </header>
@@ -1217,7 +1217,7 @@ try {
 
 const paperSfx = new PaperSound();
 let soundEnabled = true;
-let voiceEnabled = false;
+let voiceEnabled = true;
 let scienceMode = "kids";
 let currentStage = 1;
 const completedStages = new Set();
@@ -1472,6 +1472,26 @@ if ("speechSynthesis" in window) {
     preferredZhVoice = pickBestVoice("zh");
     preferredEnVoice = pickBestVoice("en");
   };
+}
+let currentVoiceAudio = null;
+function stopVoice() {
+  if (currentVoiceAudio) {
+    currentVoiceAudio.pause();
+    currentVoiceAudio.currentTime = 0;
+    currentVoiceAudio = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+function playVoiceClip(clipId, fallbackText = "") {
+  if (!voiceEnabled) return;
+  stopVoice();
+  const src = `./assets/audio/${lang}/${clipId}.mp3`;
+  const audio = new Audio(src);
+  currentVoiceAudio = audio;
+  audio.volume = 0.95;
+  audio.play().catch(() => {
+    if (fallbackText) speakText(fallbackText);
+  });
 }
 function speakText(text) {
   if (!voiceEnabled || !("speechSynthesis" in window)) return;
@@ -2051,7 +2071,7 @@ function showRpgDialogue(key) {
   document.getElementById("dlgAvatar").innerHTML = getPaperAvatarSvg(d.mood);
   document.getElementById("dlgSpeaker").textContent = sc.npcName;
   document.getElementById("dlgText").textContent = d.text;
-  speakText(d.text);
+  playVoiceClip("rpg_" + key, d.text);
   playFlap(0.38, true, 33);
   const act = document.getElementById("dlgActions");
   act.innerHTML = "";
@@ -2507,7 +2527,7 @@ function launchCopter3D() {
   playFlap(0.6, true, 70);
   labState.lastOutcome = labState.outcome;
   refreshLabReactionText();
-  speakText(document.getElementById("labNpcText").textContent);
+  playVoiceClip(`lab_${labState.outcome}_${scienceMode}`, document.getElementById("labNpcText").textContent);
 }
 
 function updateLab(dt, t) {
@@ -2992,6 +3012,7 @@ function applyLanguage() {
 
 function switchStage(n) {
   currentStage = n;
+  stopVoice();
   playFlap(0.4, true, 100 + n);
   document.querySelectorAll(".stage-view").forEach(el => el.classList.remove("active"));
   document.getElementById("stage" + n).classList.add("active");
@@ -3091,7 +3112,7 @@ document.getElementById("voiceToggle").addEventListener("click", e => {
   voiceEnabled = !voiceEnabled;
   e.target.textContent = voiceEnabled ? UI_I18N[lang].voiceOn : UI_I18N[lang].voiceOff;
   e.target.classList.toggle("teal", voiceEnabled);
-  if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (!voiceEnabled) stopVoice();
 });
 
 function bindSeg(groupId, prop, labelId, mapKey) {
@@ -3148,7 +3169,7 @@ document.querySelectorAll(".app-card").forEach(card => {
     document.getElementById("xrayName").textContent = appData.name;
     const desc = scienceMode === "kids" ? appData.kids : appData.pro;
     document.getElementById("xrayDesc").textContent = desc;
-    speakText(desc);
+    playVoiceClip(`app_${id}_${scienceMode}`, desc);
 
     document.getElementById("quizQuestion").textContent = appData.quizQ;
     const ans = document.getElementById("quizAnswer");

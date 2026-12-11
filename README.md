@@ -34,8 +34,9 @@
 3. **分龄双轨科普（启蒙版 7–10 岁 / 进阶版 11–15 岁）**
    * **启蒙版（7–10 岁）**：隐藏 `RPM / m/s / N` 等抽象单位，用孩子秒懂的直觉表达与生活类比讲解原理。
    * **进阶版（11–15 岁）**：展示专业物理量与单位，并在每个单位旁配有可点击的 **`?` 纸艺解释弹窗**，准确融入牛顿第三定律、动量守恒、伯努利效应、迎角失速（Stall）及晋代《抱朴子》历史考据。
-4. **全站中 / 英文一键切换（`EN / 中文`）**
-   * 覆盖 4 个舞台的全部界面、任务、NPC 吐槽、单位弹窗、双轨科普与思考题，并自动联动中/英文语音朗读。
+4. **全站中 / 英文一键切换（`EN / 中文`）+ Edge-TTS 神经语音配音**
+   * 覆盖 4 个舞台的全部界面、任务、NPC 吐槽、单位弹窗、双轨科普与思考题。
+   * 已使用 **Edge-TTS**（中文 `zh-CN-XiaoxiaoNeural` / 英文 `en-US-AriaNeural`）将全部 50 条双语双轨台词预先合成为 `.mp3` 音频打包进 `assets/audio/`，打开网页即可享受自然流畅的有声绘本配音；修改台词后可随时运行 `python3 scripts/generate_tts.py` 一键重新生成。
 
 ---
 
@@ -46,6 +47,8 @@
 ```text
 bamboo-copter-papercraft-rpg/
 ├── index.html                  # 主应用（顶部 CREATIVE_SCRIPT / CREATIVE_SCRIPT_EN 独立集中管理全部双语故事与科普内容）
+├── assets/audio/               # Edge-TTS 预合成的 50 条中/英双轨神经语音 .mp3 音频
+├── scripts/generate_tts.py     # 一键从 index.html 提取台词并批量重新合成 Edge-TTS 音频的脚本
 ├── papercraft/
 │   ├── lib/                    # Papercraft 3D/2D 纸艺材质、阴影、移轴镜头与纸声引擎
 │   └── harness.js              # Papercraft 3D 通用框架
