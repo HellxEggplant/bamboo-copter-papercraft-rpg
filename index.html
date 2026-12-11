@@ -2523,28 +2523,31 @@ labCat.scale.setScalar(0.85);
 labCat.position.set(4.6, 6.4, -1.0);
 labScene.add(labCat);
 
-// 精密纸艺竹蜻蜓（哑光卡纸叶片 + 牛皮纸圆杆 + 可挂小鱼干与小猫）
+// 精密纸艺竹蜻蜓（旋转组件 rotor 与静止悬挂的细绳/小鱼干 payload 分离，小鱼干不再跟着旋转！）
 function createPaperCopter() {
   const root = new THREE.Group();
+  const rotor = new THREE.Group();
+  root.add(rotor);
+
   const shaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.11, 0.09, 3.2, 12),
+    new THREE.CylinderGeometry(0.11, 0.09, 2.35, 12),
     paperMaterial({ color: "#b7824f", normalMap: labPaper.normal, normalScale: 0.4 })
   );
-  shaft.position.y = -1.6;
+  shaft.position.y = -1.18;
   shaft.castShadow = true;
-  root.add(shaft);
+  rotor.add(shaft);
 
   // 竹节暗色纸环
-  [-0.7, -1.7, -2.6].forEach(y => {
+  [-0.55, -1.25, -1.95].forEach(y => {
     const ring = new THREE.Mesh(
       new THREE.CylinderGeometry(0.125, 0.125, 0.08, 12),
       paperMaterial({ color: C.trunk })
     );
     ring.position.y = y;
-    root.add(ring);
+    rotor.add(ring);
   });
 
-  // 纸艺折翼（哑光青绿卡纸 + 暗棕包边）
+  // 纸艺折翼（哑光青绿卡纸）
   const wingShape = new THREE.Shape();
   wingShape.moveTo(0, -0.24);
   wingShape.quadraticCurveTo(1.2, -0.34, 2.1, -0.14);
@@ -2570,23 +2573,24 @@ function createPaperCopter() {
 
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.16, 10), paperMaterial({ color: C.heroHat }));
   cap.position.y = 0.06;
-  root.add(rightWingPivot, leftWingPivot, cap);
+  rotor.add(rightWingPivot, leftWingPivot, cap);
 
-  // 下方细绳 + 纸艺小鱼干
+  // 静止悬挂的细绳 + 小鱼干（上移紧贴木杆底部，不随叶片旋转，仅轻微自然摆动）
   const payload = new THREE.Group();
-  payload.position.y = -3.2;
-  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 6), paperMaterial({ color: C.ink }));
-  rope.position.y = -0.55;
+  payload.position.y = -2.35;
+  const swivel = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.022, 8, 14), paperMaterial({ color: C.ink }));
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.52, 6), paperMaterial({ color: C.ink }));
+  rope.position.y = -0.26;
   const fishPts = [[-0.55, 0], [0.15, 0.32], [0.65, 0], [0.15, -0.32]];
   const fishCard = makeCard(fishPts.map(([x, y]) => [x, y + 0.35]), {
     paint: (P) => { P.fill("#4a8994"); P.marks("stripe", { color: "#fbf6ea", alpha: 0.65, size: 0.12 }); },
     paper: labPaper, seed: 105, thickness: 0.07, ink: C.ink, pxPerUnit: 56
   });
-  fishCard.position.y = -1.45;
-  payload.add(rope, fishCard);
+  fishCard.position.y = -0.82;
+  payload.add(swivel, rope, fishCard);
   root.add(payload);
 
-  root.userData = { rightWingPivot, leftWingPivot, payload };
+  root.userData = { rotor, rightWingPivot, leftWingPivot, payload };
   return root;
 }
 
@@ -2831,15 +2835,15 @@ function updateLab(dt, t) {
         const yNow = THREE.MathUtils.lerp(10.6, 5.4, ease);
         const zNow = THREE.MathUtils.lerp(-1.0, 3.2, ease);
         copter3D.position.set(xNow, yNow, zNow);
-        labCat.position.set(xNow, yNow - 4.1, zNow);
+        labCat.position.set(xNow, yNow - 3.35, zNow);
         labCat.scale.setScalar(THREE.MathUtils.lerp(0.85, 1.22, ease));
         spinVel = -0.46 * slow;
       } else {
         // 到达屏幕正中央特写区：小猫开心轻跃摇尾展示！
         currentLoad = 0.50;
         const hop = Math.abs(Math.sin((st - 4.4) * 3.8)) * 0.28;
-        copter3D.position.set(1.2, 5.4 + hop * 0.4, 3.2);
-        labCat.position.set(1.2, 1.3 + hop, 3.2);
+        copter3D.position.set(1.2, 4.9 + hop * 0.4, 3.2);
+        labCat.position.set(1.2, 1.45 + hop, 3.2);
         labCat.scale.setScalar(1.22);
         spinVel = -0.14 * slow;
       }
@@ -2859,7 +2863,7 @@ function updateLab(dt, t) {
         const ySky = 10.6 + upT * 3.8;
         const wobble = Math.sin(upT * 7) * 0.4;
         copter3D.position.set(4.6 + wobble, ySky, -1.0);
-        labCat.position.set(4.6 + wobble, ySky - 4.3, -1.0);
+        labCat.position.set(4.6 + wobble, ySky - 3.35, -1.0);
         labCat.rotation.z = Math.sin(upT * 10) * 0.25;
       }
       curRpm = labState.targetRpm; curWind = 8.2; curLift = labState.liftN;
@@ -2868,7 +2872,9 @@ function updateLab(dt, t) {
   }
 
   labState.spinAngle += spinVel;
-  copter3D.rotation.y = labState.spinAngle;
+  // 只旋转竹杆与双翼 rotor，挂在下面的小鱼干 payload 不跟着高速旋转，只做自然微摆
+  copter3D.userData.rotor.rotation.y = labState.spinAngle;
+  copter3D.userData.payload.rotation.z = Math.sin(t * 2.6) * (labState.launching ? 0.08 : 0.03);
 
   // 更新纸带螺旋下洗气流
   const radiusSc = { small: 0.9, medium: 1.5, large: 2.2 }[labState.size];
@@ -2953,30 +2959,35 @@ pwBase.position.set(-2.0, 0.13, 0); pwBase.castShadow = true; pwBase.receiveShad
 const pwTower = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 3.4, 12), paperMaterial({ color: "#efe3cb", normalMap: pwPaper.normal }));
 pwTower.position.set(-2.0, 1.9, 0); pwTower.castShadow = true;
 
-// 微型发电机机舱（深蓝灰金属纸感 + 铜线圈装饰环 + 尾部接线盒）
+// 微型发电机机舱（沿水平 X 轴布置：左侧迎风接风轮，机身水平向 +X，风垂直迎面吹入叶片！）
 const genGroup = new THREE.Group();
-genGroup.position.set(-2.0, 3.6, -0.18);
-const genBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.05, 16).rotateX(Math.PI / 2), paperMaterial({ color: "#4e6573", normalMap: pwPaper.normal }));
+genGroup.position.set(-2.0, 3.6, 0);
+const genBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.15, 16).rotateZ(Math.PI / 2), paperMaterial({ color: "#4e6573", normalMap: pwPaper.normal }));
 genBody.castShadow = true;
-const genCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.24, 16).rotateX(Math.PI / 2), paperMaterial({ color: "#c97b3e" }));
-const genTermBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.32), paperMaterial({ color: C.ink }));
-genTermBox.position.set(0, -0.34, -0.18);
-genGroup.add(genBody, genCoil, genTermBox);
+const genCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.28, 16).rotateZ(Math.PI / 2), paperMaterial({ color: "#c97b3e" }));
+const genShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.36, 10).rotateZ(Math.PI / 2), paperMaterial({ color: "#cbd5e1" }));
+genShaft.position.set(-0.68, 0, 0);
+const genTermBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.34), paperMaterial({ color: C.ink }));
+genTermBox.position.set(0.18, -0.36, 0);
+genGroup.add(genBody, genCoil, genShaft, genTermBox);
 pwScene.add(pwBase, pwTower, genGroup);
 
-// 2. 彩色倾斜风叶风轮
+// 2. 彩色倾斜风叶风轮（位于发电机左侧 x = -2.72，面向 -X 迎风面，绕水平 X 轴旋转！）
 const pwRotor = new THREE.Group();
-pwRotor.position.set(-2.0, 3.6, 0.42);
+pwRotor.position.set(-2.72, 3.6, 0);
 const pwCols = [C.blossom, C.heroHat, C.bamboo, C.heroTunic];
 for (let i = 0; i < 4; i++) {
   const arm = new THREE.Group();
-  arm.rotation.z = (i * Math.PI) / 2;
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.55, 0.06), paperMaterial({ color: pwCols[i], normalMap: pwPaper.normal }));
-  b.position.y = 0.92; b.rotation.y = 0.38; b.castShadow = true;
+  arm.rotation.x = (i * Math.PI) / 2;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.55, 0.42), paperMaterial({ color: pwCols[i], normalMap: pwPaper.normal }));
+  b.position.y = 0.92;
+  b.rotation.y = 0.38; // 叶片相对来流(+X)倾斜 22° 迎角，风从左侧垂直迎面吹入时产生绕 X 轴转矩！
+  b.castShadow = true;
   arm.add(b);
   pwRotor.add(arm);
 }
-const pwHub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.2, 14).rotateX(Math.PI / 2), paperMaterial({ color: "#fbf6ea" }));
+const pwHub = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.38, 14).rotateZ(Math.PI / 2), paperMaterial({ color: "#fbf6ea" }));
+pwHub.position.x = -0.14;
 pwRotor.add(pwHub);
 pwScene.add(pwRotor);
 
@@ -3125,17 +3136,23 @@ function refreshPinwheelLabels() {
   });
 }
 
-const pwRibbons = Array.from({ length: 10 }, () => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.05), paperMaterial({ color: "#52899e" }));
-  m.position.set(-6 + Math.random() * 12, 1.8 + Math.random() * 2.8, 0.8 + Math.random() * 0.9);
-  pwScene.add(m);
-  return m;
+const pwRibbons = Array.from({ length: 12 }, (_, i) => {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.045, 0.045), paperMaterial({ color: "#52899e" }));
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 6).rotateZ(-Math.PI / 2), paperMaterial({ color: "#356b73" }));
+  head.position.x = 0.65;
+  g.add(shaft, head);
+  // 风流水平沿 +X 正对风轮平面（y: 2.1~5.1, z: -1.2~1.2）垂直迎面吹过风叶！
+  g.position.set(-6.5 + (i / 12) * 8.5, 2.2 + (i % 4) * 0.85, ((i % 3) - 1) * 0.78);
+  pwScene.add(g);
+  return g;
 });
 
 function updatePinwheel() {
   const w = Number(document.getElementById("windSlider").value);
   const k = w / 10;
-  pwRotor.rotation.z -= w * 0.036;
+  // 风沿 +X 垂直吹向倾斜叶片，产生绕水平 X 轴的真实旋转！
+  pwRotor.rotation.x += w * 0.042;
 
   // 钨丝与玻璃泡壳随风速/电压由暗变亮
   const filCol = new THREE.Color().setRGB(0.32 + k * 0.68, 0.24 + k * 0.68, 0.18 + k * 0.42);
@@ -3155,8 +3172,8 @@ function updatePinwheel() {
 
   pwRibbons.forEach(r => {
     r.visible = w > 0;
-    r.position.x += 0.04 + w * 0.04;
-    if (r.position.x > 6) r.position.x = -6;
+    r.position.x += 0.045 + w * 0.042;
+    if (r.position.x > 0.6) r.position.x = -6.5;
   });
   pwControls.update();
   pwRenderer.render(pwScene, pwCamera);
@@ -3204,69 +3221,199 @@ const foundApps = new Set();
 
 function buildTracingPaperModel(app) {
   while (xrayRoot.children.length) xrayRoot.remove(xrayRoot.children[0]);
-  // 半透明硫酸纸外壳
-  const tracingMat = new THREE.MeshLambertMaterial({
-    color: 0xf6eedb, transparent: true, opacity: 0.22, side: THREE.DoubleSide
+  // 半透明硫酸纸工程外壳 + 金属/铜质精密内构件
+  const tracingMat = new THREE.MeshStandardMaterial({
+    color: 0xf6eedb, transparent: true, opacity: 0.24, roughness: 0.35, side: THREE.DoubleSide
   });
-  const bladeMat = new THREE.MeshLambertMaterial({ color: app.color });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45, roughness: 0.5 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.55, roughness: 0.35 });
+  const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97742, metalness: 0.65, roughness: 0.3 });
+  const bladeMat = new THREE.MeshStandardMaterial({ color: app.color, roughness: 0.42 });
   const rotor = new THREE.Group();
 
-  if (app.modelType === "axial" || app.modelType === "pc") {
-    xrayRoot.add(new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.72), tracingMat));
-    if (app.modelType === "pc") {
-      const finMat = new THREE.MeshLambertMaterial({ color: 0xd8d3c8, transparent: true, opacity: 0.55 });
-      for (let i = -5; i <= 5; i++) {
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.3, 0.8), finMat);
-        fin.position.set(i * 0.22, 0, -0.75);
-        xrayRoot.add(fin);
-      }
-    }
-    const n = app.modelType === "pc" ? 9 : 5;
-    for (let i = 0; i < n; i++) {
-      const g = new THREE.Group();
-      g.rotation.z = (i * Math.PI * 2) / n;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.96, 0.06), bladeMat);
-      b.position.y = 0.56; b.rotation.y = 0.45;
+  // 通用流线曲面桨叶生成器（带弧度与倾角，告别生硬直方块）
+  const makeCurvedBlade = (len, width, pitchRad) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(0, 0);
+    sh.quadraticCurveTo(width * 0.65, len * 0.45, width * 0.48, len);
+    sh.quadraticCurveTo(0, len * 1.06, -width * 0.35, len * 0.92);
+    sh.quadraticCurveTo(-width * 0.5, len * 0.4, 0, 0);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false });
+    geo.translate(0, 0, -0.02);
+    const m = new THREE.Mesh(geo, bladeMat);
+    m.rotation.y = pitchRad;
+    return m;
+  };
+
+  if (app.modelType === "axial") {
+    // 1. 厨房排风扇：方形安装面板 + 四角螺钉 + 圆形导风筒 + 同心安全防护网 + 电机壳 + 5叶宽弧轴流桨
+    const flange = new THREE.Mesh(new THREE.BoxGeometry(2.75, 2.75, 0.14), tracingMat);
+    flange.position.z = 0.26;
+    const shroud = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.72, 28, 1, true).rotateX(Math.PI / 2), frameMat);
+    xrayRoot.add(flange, shroud);
+    [[-1.12, -1.12], [1.12, -1.12], [-1.12, 1.12], [1.12, 1.12]].forEach(([bx, by]) => {
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.2, 8).rotateX(Math.PI / 2), metalMat);
+      bolt.position.set(bx, by, 0.26);
+      xrayRoot.add(bolt);
+    });
+    // 正面同心防护网环 + 十字支架
+    [0.45, 0.78, 1.08].forEach(r => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.02, 8, 32), frameMat);
+      ring.position.z = 0.36;
+      xrayRoot.add(ring);
+    });
+    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.65, 18).rotateX(Math.PI / 2), metalMat);
+    motor.position.z = -0.22;
+    xrayRoot.add(motor);
+
+    for (let i = 0; i < 5; i++) {
+      const g = new THREE.Group(); g.rotation.z = (i * Math.PI * 2) / 5;
+      const b = makeCurvedBlade(0.95, 0.56, 0.48);
+      b.position.y = 0.14;
       g.add(b); rotor.add(g);
     }
-    rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.24, 12).rotateX(Math.PI / 2), bladeMat));
+    rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.24, 16).rotateX(Math.PI / 2), bladeMat));
+    rotor.position.z = 0.05;
+    xrayRoot.add(rotor);
+  } else if (app.modelType === "pc") {
+    // 2. 电脑 CPU 散热器：纯铜接触底座 + 4根U型铜热管 + 16层密集铝制散热鳍片 + 侧装9叶高静压风扇
+    const cuBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.2, 1.3), copperMat);
+    cuBase.position.set(0, -1.15, -0.45);
+    xrayRoot.add(cuBase);
+    // 4 根弯曲铜热管穿入散热鳍片
+    [-0.45, -0.15, 0.15, 0.45].forEach(hx => {
+      const pipeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(hx, -1.08, -0.45),
+        new THREE.Vector3(hx * 1.65, -0.82, -0.45),
+        new THREE.Vector3(hx * 1.65, 1.08, -0.45)
+      ]);
+      xrayRoot.add(new THREE.Mesh(new THREE.TubeGeometry(pipeCurve, 20, 0.055, 10, false), copperMat));
+    });
+    // 16 层密集铝制散热鳍片
+    for (let i = 0; i < 16; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.035, 1.12), metalMat);
+      fin.position.set(0, -0.78 + i * 0.125, -0.45);
+      xrayRoot.add(fin);
+    }
+    // 侧装方形风扇框 + 9 叶高静压斜桨
+    const fanFrame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 0.42), tracingMat);
+    fanFrame.position.z = 0.38;
+    const fanRing = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.44, 24, 1, true).rotateX(Math.PI / 2), frameMat);
+    fanRing.position.z = 0.38;
+    xrayRoot.add(fanFrame, fanRing);
+    rotor.position.z = 0.38;
+    for (let i = 0; i < 9; i++) {
+      const g = new THREE.Group(); g.rotation.z = (i * Math.PI * 2) / 9;
+      const b = makeCurvedBlade(0.84, 0.34, 0.52);
+      b.position.y = 0.12;
+      g.add(b); rotor.add(g);
+    }
+    rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.24, 16).rotateX(Math.PI / 2), bladeMat));
     xrayRoot.add(rotor);
   } else if (app.modelType === "dryer") {
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.78, 2.8, 20).rotateZ(Math.PI / 2), tracingMat);
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 1.3, 12), tracingMat);
-    handle.position.set(-0.2, -1.0, 0); handle.rotation.z = 0.25;
-    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.05, 8, 20).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-    coil.position.x = 0.65;
-    xrayRoot.add(barrel, handle, coil);
+    // 3. 电吹风：LatheGeometry 流线渐缩机身 + 聚风嘴 + 尾部进风网 + 开关手柄 + 高速叶轮 + 螺旋发热丝
+    const dryerPts = [
+      new THREE.Vector2(0.01, -1.45),
+      new THREE.Vector2(0.68, -1.42),
+      new THREE.Vector2(0.76, -0.8),
+      new THREE.Vector2(0.66, 0.2),
+      new THREE.Vector2(0.46, 1.15),
+      new THREE.Vector2(0.38, 1.55)
+    ];
+    const barrel = new THREE.Mesh(new THREE.LatheGeometry(dryerPts, 28).rotateZ(-Math.PI / 2), tracingMat);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 1.45, 16), tracingMat);
+    handle.position.set(-0.28, -1.05, 0); handle.rotation.z = 0.22;
+    const swBtn = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 0.14), bladeMat);
+    swBtn.position.set(-0.08, -0.82, 0);
+    // 尾部金属进风网环
+    const intakeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.08, 20).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true }));
+    intakeMesh.position.x = -1.4;
+    // 内部螺旋发光发热丝（3圈递缩）
+    const coilPts = [];
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48;
+      const a = u * Math.PI * 10;
+      const r = 0.42 - u * 0.14;
+      coilPts.push(new THREE.Vector3(-0.05 + u * 1.15, Math.cos(a) * r, Math.sin(a) * r));
+    }
+    const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPts), 64, 0.03, 8, false), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+    xrayRoot.add(barrel, handle, swBtn, intakeMesh, coil);
+
     rotor.position.x = -0.85;
     for (let i = 0; i < 7; i++) {
       const g = new THREE.Group(); g.rotation.x = (i * Math.PI * 2) / 7;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.22), bladeMat);
-      b.position.y = 0.3; b.rotation.z = 0.4;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.54, 0.24), bladeMat);
+      b.position.y = 0.32; b.rotation.z = 0.45;
       g.add(b); rotor.add(g);
     }
+    rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.32, 14).rotateZ(Math.PI / 2), metalMat));
     xrayRoot.add(rotor);
   } else if (app.modelType === "centrifugal") {
-    xrayRoot.add(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 2.4, 20), tracingMat));
-    const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.1, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x86b385, wireframe: true }));
-    filter.position.y = -0.45;
-    xrayRoot.add(filter);
-    rotor.position.y = 0.45;
-    for (let i = 0; i < 10; i++) {
-      const a = (i * Math.PI * 2) / 10;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.42), bladeMat);
-      b.position.set(Math.cos(a) * 0.62, 0, Math.sin(a) * 0.62);
-      b.rotation.y = -a + 0.45;
+    // 4. 空气净化器：圆柱塔身 + 底部360°进风栅 + 褶皱桶形HEPA滤网 + 离心涡轮叶轮 + 顶部出风栅
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.16, 2.55, 28, 1, true), tracingMat);
+    const topCap = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.06, 8, 28).rotateX(Math.PI / 2), frameMat);
+    topCap.position.y = 1.26;
+    const botBase = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.18, 0.14, 28), frameMat);
+    botBase.position.y = -1.26;
+    // 褶皱桶形 HEPA 滤网（24道折纸褶皱！）
+    const hepaGroup = new THREE.Group();
+    hepaGroup.position.y = -0.52;
+    const pleatMat = new THREE.MeshStandardMaterial({ color: 0x86b385, roughness: 0.85 });
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const pleat = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.15, 0.18), pleatMat);
+      pleat.position.set(Math.cos(a) * 0.86, 0, Math.sin(a) * 0.86);
+      pleat.rotation.y = -a + 0.32;
+      hepaGroup.add(pleat);
+    }
+    // 顶部同心出风栅
+    [0.35, 0.65, 0.95].forEach(r => {
+      const gRing = new THREE.Mesh(new THREE.TorusGeometry(r, 0.02, 8, 28).rotateX(Math.PI / 2), frameMat);
+      gRing.position.y = 1.24;
+      xrayRoot.add(gRing);
+    });
+    xrayRoot.add(tower, topCap, botBase, hepaGroup);
+
+    // 后弯离心涡轮叶轮（上下轮盘 + 12 片后弯叶片）
+    rotor.position.y = 0.56;
+    const discBot = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.05, 24), metalMat);
+    discBot.position.y = -0.26;
+    const discTop = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.14, 8, 24).rotateX(Math.PI / 2), metalMat);
+    discTop.position.y = 0.24;
+    rotor.add(discBot, discTop);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 0.36), bladeMat);
+      b.position.set(Math.cos(a) * 0.6, 0, Math.sin(a) * 0.6);
+      b.rotation.y = -a + 0.52;
       rotor.add(b);
     }
     xrayRoot.add(rotor);
   } else if (app.modelType === "crossflow") {
-    xrayRoot.add(new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.15, 0.95), tracingMat));
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI * 2) / 12;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.14, 0.05), bladeMat);
-      b.position.set(0, Math.cos(a) * 0.36, Math.sin(a) * 0.36);
-      b.rotation.x = a;
+    // 5. 挂壁空调：弧面室内机外壳 + 倾斜V型蒸发器翅片 + 20翼贯流滚筒风轮 + 底部导风摆叶
+    const acShell = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.28, 0.96), tracingMat);
+    // 内部倾斜蒸发器热交换翅片（V 型双排）
+    const evap1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.56, 0.08), metalMat);
+    evap1.position.set(0, 0.26, 0.24); evap1.rotation.x = 0.55;
+    const evap2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.44, 0.08), metalMat);
+    evap2.position.set(0, 0.32, -0.18); evap2.rotation.x = -0.45;
+    // 底部张开的导风板（Swing Louver）
+    const louver = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 0.05), frameMat);
+    louver.position.set(0, -0.58, 0.48); louver.rotation.x = 0.65;
+    xrayRoot.add(acShell, evap1, evap2, louver);
+
+    // 20 翼贯流滚筒风轮（带两端端盖与中间隔环）
+    rotor.position.set(0, -0.14, -0.02);
+    [-1.45, -0.48, 0.48, 1.45].forEach(rx => {
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 20).rotateZ(Math.PI / 2), metalMat);
+      ring.position.x = rx;
+      rotor.add(ring);
+    });
+    for (let i = 0; i < 18; i++) {
+      const a = (i * Math.PI * 2) / 18;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(2.95, 0.09, 0.035), bladeMat);
+      b.position.set(0, Math.cos(a) * 0.34, Math.sin(a) * 0.34);
+      b.rotation.x = a + 0.35;
       rotor.add(b);
     }
     xrayRoot.add(rotor);
@@ -3520,7 +3667,7 @@ rubPad.addEventListener("pointermove", e => {
   if (dx > 2) {
     rubEnergy = Math.min(100, rubEnergy + dx * 0.45);
     rubFill.style.width = `${rubEnergy.toFixed(0)}%`;
-    copter3D.rotation.y += (labState.dir === "cw" ? -1 : 1) * dx * 0.04;
+    copter3D.userData.rotor.rotation.y += (labState.dir === "cw" ? -1 : 1) * dx * 0.04;
     const spdVal = rubEnergy < 36 ? "slow" : rubEnergy < 75 ? "mid" : "fast";
     setSpeedBtn(spdVal);
     rubEnergyText.textContent = `${UI_I18N[lang].spdMap[spdVal]} (${Math.round(rubEnergy)}%)`;
