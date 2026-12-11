@@ -2910,14 +2910,14 @@ function updateLab(dt, t) {
 }
 
 /* ============================================================================
-   【舞台 3：3D 纸艺小风车与发光纸灯笼】
+   【舞台 3：3D 纸艺微型风力发电演示（斜风叶 + 发电机 + 双导线 + 钨丝灯泡 + 组件标注）】
    ============================================================================ */
 const pwEl = document.getElementById("pinwheel3d");
 const pwScene = new THREE.Scene();
 pwScene.background = new THREE.Color("#dce4cc");
 
 const pwCamera = new THREE.PerspectiveCamera(36, pwEl.clientWidth / 310, 0.5, 100);
-pwCamera.position.set(0.6, 3.0, 9.8);
+pwCamera.position.set(0.4, 3.2, 10.6);
 
 const pwRenderer = new THREE.WebGLRenderer({ antialias: true });
 pwRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -2925,6 +2925,10 @@ pwRenderer.setSize(pwEl.clientWidth, 310);
 pwRenderer.shadowMap.enabled = true;
 pwRenderer.shadowMap.type = THREE.BasicShadowMap;
 pwEl.appendChild(pwRenderer.domElement);
+
+const pwControls = new OrbitControls(pwCamera, pwRenderer.domElement);
+pwControls.enableDamping = true;
+pwControls.target.set(0.4, 2.2, 0);
 
 const pwPaper = paperTextures(pwRenderer, { color: "#f6efe0", seed: 41, unitsPerTile: 4 });
 const pwLights = paperLights(pwScene, {
@@ -2943,52 +2947,218 @@ pwGround.rotation.x = -Math.PI / 2;
 pwGround.receiveShadow = true;
 pwScene.add(pwGround);
 
-// 纸塔 + 彩色斜叶纸风车
-const pwTower = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 3.6, 10), paperMaterial({ color: "#efe3cb", normalMap: pwPaper.normal }));
-pwTower.position.set(-1.3, 1.8, 0); pwTower.castShadow = true;
-pwScene.add(pwTower);
+// 1. 风车底座 + 塔柱 + 机舱微型发电机
+const pwBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.26, 1.2), paperMaterial({ color: "#b7824f", normalMap: pwPaper.normal }));
+pwBase.position.set(-2.0, 0.13, 0); pwBase.castShadow = true; pwBase.receiveShadow = true;
+const pwTower = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 3.4, 12), paperMaterial({ color: "#efe3cb", normalMap: pwPaper.normal }));
+pwTower.position.set(-2.0, 1.9, 0); pwTower.castShadow = true;
 
+// 微型发电机机舱（深蓝灰金属纸感 + 铜线圈装饰环 + 尾部接线盒）
+const genGroup = new THREE.Group();
+genGroup.position.set(-2.0, 3.6, -0.18);
+const genBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.05, 16).rotateX(Math.PI / 2), paperMaterial({ color: "#4e6573", normalMap: pwPaper.normal }));
+genBody.castShadow = true;
+const genCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.24, 16).rotateX(Math.PI / 2), paperMaterial({ color: "#c97b3e" }));
+const genTermBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.32), paperMaterial({ color: C.ink }));
+genTermBox.position.set(0, -0.34, -0.18);
+genGroup.add(genBody, genCoil, genTermBox);
+pwScene.add(pwBase, pwTower, genGroup);
+
+// 2. 彩色倾斜风叶风轮
 const pwRotor = new THREE.Group();
-pwRotor.position.set(-1.3, 3.6, 0.28);
+pwRotor.position.set(-2.0, 3.6, 0.42);
 const pwCols = [C.blossom, C.heroHat, C.bamboo, C.heroTunic];
 for (let i = 0; i < 4; i++) {
   const arm = new THREE.Group();
   arm.rotation.z = (i * Math.PI) / 2;
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.6, 0.06), paperMaterial({ color: pwCols[i], normalMap: pwPaper.normal }));
-  b.position.y = 0.95; b.rotation.y = 0.36; b.castShadow = true;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.55, 0.06), paperMaterial({ color: pwCols[i], normalMap: pwPaper.normal }));
+  b.position.y = 0.92; b.rotation.y = 0.38; b.castShadow = true;
   arm.add(b);
   pwRotor.add(arm);
 }
-pwRotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12).rotateX(Math.PI / 2), paperMaterial({ color: "#fbf6ea" })));
+const pwHub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.2, 14).rotateX(Math.PI / 2), paperMaterial({ color: "#fbf6ea" }));
+pwRotor.add(pwHub);
 pwScene.add(pwRotor);
 
-// 纸艺小灯笼（遵循 paper-ui.md: 唯一发光物是透过薄纸的暖黄灯光 #ffc45a）
-const lanternMat = paperMaterial({ color: "#e8d2a6", emissive: "#ffc45a", emissiveIntensity: 0.25, normalMap: pwPaper.normal });
-const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.1, 8), lanternMat);
-lantern.position.set(2.5, 1.15, 0); lantern.castShadow = true;
-const lanternCap = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.14, 8), paperMaterial({ color: C.ink }));
-lanternCap.position.set(2.5, 1.72, 0);
-const lanternLight = new THREE.PointLight(0xffc45a, 0.6, 9);
-lanternLight.position.set(2.5, 1.2, 0.8);
-pwScene.add(lantern, lanternCap, lanternLight);
+// 3. 严谨的白炽灯泡实验座（木底座 + 接线柱 + 螺口金属灯座 + 梨形玻璃泡壳 + 双支柱 + 发光钨丝）
+const bulbGroup = new THREE.Group();
+bulbGroup.position.set(2.4, 0, 0);
+
+const bulbStand = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.28, 1.3), paperMaterial({ color: "#b7824f", normalMap: pwPaper.normal }));
+bulbStand.position.y = 0.14; bulbStand.castShadow = true; bulbStand.receiveShadow = true;
+
+// 陶瓷绝缘座 + 左右黄铜接线柱（红正 / 蓝负）
+const ceramicBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.54, 0.26, 18), paperMaterial({ color: "#f6eedb" }));
+ceramicBase.position.y = 0.41; ceramicBase.castShadow = true;
+const screwRed = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.18, 10), paperMaterial({ color: "#c84b38" }));
+screwRed.position.set(-0.62, 0.34, 0.22);
+const screwBlue = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.18, 10), paperMaterial({ color: "#3b6f8a" }));
+screwBlue.position.set(-0.62, 0.34, -0.22);
+
+// E27 金属螺口灯头（多道螺纹圆环）
+const socketBody = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.56, 18), new THREE.MeshStandardMaterial({ color: 0xc2b28f, metalness: 0.45, roughness: 0.5 }));
+socketBody.position.y = 0.82; socketBody.castShadow = true;
+for (let i = 0; i < 4; i++) {
+  const thread = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.028, 8, 20), new THREE.MeshStandardMaterial({ color: 0x9c8b68, metalness: 0.5, roughness: 0.45 }));
+  thread.rotation.x = Math.PI / 2;
+  thread.position.y = 0.64 + i * 0.12;
+  bulbGroup.add(thread);
+}
+
+// 经典梨形玻璃泡壳（LatheGeometry 精密旋转曲面）
+const bulbProfile = [
+  new THREE.Vector2(0.32, 1.08),
+  new THREE.Vector2(0.36, 1.35),
+  new THREE.Vector2(0.62, 1.72),
+  new THREE.Vector2(0.76, 2.12),
+  new THREE.Vector2(0.72, 2.52),
+  new THREE.Vector2(0.50, 2.82),
+  new THREE.Vector2(0.20, 2.96),
+  new THREE.Vector2(0.01, 3.00)
+];
+const bulbGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xfff8e6,
+  emissive: 0xffc45a,
+  emissiveIntensity: 0.12,
+  transparent: true,
+  opacity: 0.42,
+  roughness: 0.18,
+  side: THREE.DoubleSide
+});
+const bulbGlass = new THREE.Mesh(new THREE.LatheGeometry(bulbProfile, 28), bulbGlassMat);
+
+// 内部玻璃芯柱 + 双导电金属支柱 + 弯曲发光钨丝（Filament）
+const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.62, 10), new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.6 }));
+stem.position.y = 1.38;
+const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.82, 8), new THREE.MeshBasicMaterial({ color: 0x64748b }));
+postL.position.set(-0.18, 1.78, 0); postL.rotation.z = 0.14;
+const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.82, 8), new THREE.MeshBasicMaterial({ color: 0x64748b }));
+postR.position.set(0.18, 1.78, 0); postR.rotation.z = -0.14;
+
+const filCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.24, 2.16, 0),
+  new THREE.Vector3(-0.12, 2.34, 0.05),
+  new THREE.Vector3(0.0, 2.18, -0.05),
+  new THREE.Vector3(0.12, 2.34, 0.05),
+  new THREE.Vector3(0.24, 2.16, 0)
+]);
+const filamentMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+const filament = new THREE.Mesh(new THREE.TubeGeometry(filCurve, 24, 0.032, 8, false), filamentMat);
+
+const bulbLight = new THREE.PointLight(0xffc45a, 0.8, 10);
+bulbLight.position.set(0, 2.2, 0.6);
+
+bulbGroup.add(bulbStand, ceramicBase, screwRed, screwBlue, socketBody, bulbGlass, stem, postL, postR, filament, bulbLight);
+pwScene.add(bulbGroup);
+
+// 4. 红、蓝双色绝缘导线（连接发电机接线盒 ↔ 灯泡底座接线柱）+ 流动电流光点
+const wireRedCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-2.0, 3.22, -0.25),
+  new THREE.Vector3(-1.72, 1.65, 0.12),
+  new THREE.Vector3(-0.4, 0.42, 0.35),
+  new THREE.Vector3(1.1, 0.28, 0.32),
+  new THREE.Vector3(1.78, 0.36, 0.22)
+]);
+const wireBlueCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-2.0, 3.22, -0.38),
+  new THREE.Vector3(-1.76, 1.55, -0.22),
+  new THREE.Vector3(-0.4, 0.36, -0.34),
+  new THREE.Vector3(1.1, 0.24, -0.30),
+  new THREE.Vector3(1.78, 0.36, -0.22)
+]);
+const wireRed = new THREE.Mesh(new THREE.TubeGeometry(wireRedCurve, 36, 0.045, 8, false), paperMaterial({ color: "#c84b38" }));
+const wireBlue = new THREE.Mesh(new THREE.TubeGeometry(wireBlueCurve, 36, 0.045, 8, false), paperMaterial({ color: "#3b6f8a" }));
+wireRed.castShadow = true; wireBlue.castShadow = true;
+pwScene.add(wireRed, wireBlue);
+
+// 沿导线流动的电流光点（风速越大流动越快）
+const currentDots = Array.from({ length: 12 }, (_, i) => {
+  const isRed = i < 6;
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08, 10, 10),
+    new THREE.MeshBasicMaterial({ color: isRed ? 0xfacc15 : 0x7dd3fc })
+  );
+  pwScene.add(m);
+  return { m, curve: isRed ? wireRedCurve : wireBlueCurve, t: (i % 6) / 6, dir: isRed ? 1 : -1 };
+});
+
+// 5. 3D 纸艺手绘组件标注牌（Sprite，自动随中/英文切换且跟随 3D 旋转）
+function makeLabelSprite(text) {
+  const cv = document.createElement("canvas");
+  cv.width = 320; cv.height = 76;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#fbf6ea";
+  g.strokeStyle = "#4a3121";
+  g.lineWidth = 4;
+  g.beginPath(); g.roundRect(8, 8, 304, 60, 10); g.fill(); g.stroke();
+  g.fillStyle = "#4a3121";
+  g.font = "bold 26px Georgia, 'PingFang SC', serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(text, 160, 39);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(2.35, 0.56, 1);
+  return sp;
+}
+
+const pwLabelDefs = [
+  { key: "blades", pos: [-3.35, 4.95, 0.4], zh: "① 倾斜风叶", en: "① Tilted Blades" },
+  { key: "gen",    pos: [-0.85, 4.35, -0.2], zh: "② 微型发电机", en: "② Generator" },
+  { key: "wire",   pos: [0.25, 0.95, 0.5], zh: "③ 导电红蓝线", en: "③ Circuit Wires" },
+  { key: "bulb",   pos: [2.45, 3.55, 0.1], zh: "④ 钨丝小灯泡", en: "④ Filament Bulb" }
+];
+const pwLabelSprites = pwLabelDefs.map(def => {
+  const sp = makeLabelSprite(def.zh);
+  sp.position.set(...def.pos);
+  pwScene.add(sp);
+  return { def, sp };
+});
+
+function refreshPinwheelLabels() {
+  pwLabelSprites.forEach(({ def, sp }) => {
+    const next = makeLabelSprite(lang === "zh" ? def.zh : def.en);
+    sp.material.map.dispose();
+    sp.material.map = next.material.map;
+    sp.material.needsUpdate = true;
+  });
+}
 
 const pwRibbons = Array.from({ length: 10 }, () => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.05), paperMaterial({ color: "#52899e" }));
-  m.position.set(-6 + Math.random() * 12, 1.6 + Math.random() * 2.8, 0.7 + Math.random() * 0.9);
+  m.position.set(-6 + Math.random() * 12, 1.8 + Math.random() * 2.8, 0.8 + Math.random() * 0.9);
   pwScene.add(m);
   return m;
 });
 
 function updatePinwheel() {
   const w = Number(document.getElementById("windSlider").value);
-  pwRotor.rotation.z -= w * 0.034;
-  lanternMat.emissiveIntensity = 0.08 + (w / 10) * 1.4;
-  lanternLight.intensity = (w / 10) * 2.8;
+  const k = w / 10;
+  pwRotor.rotation.z -= w * 0.036;
+
+  // 钨丝与玻璃泡壳随风速/电压由暗变亮
+  const filCol = new THREE.Color().setRGB(0.32 + k * 0.68, 0.24 + k * 0.68, 0.18 + k * 0.42);
+  filamentMat.color.copy(filCol);
+  bulbGlassMat.emissiveIntensity = k * 1.45;
+  bulbGlassMat.opacity = 0.36 + k * 0.24;
+  bulbLight.intensity = k * 3.8;
+
+  // 电流光点沿红蓝导线循环流动
+  currentDots.forEach(d => {
+    d.m.visible = w > 0;
+    if (w > 0) {
+      d.t = (d.t + d.dir * (0.004 + k * 0.016) + 1) % 1;
+      d.m.position.copy(d.curve.getPointAt(d.t));
+    }
+  });
+
   pwRibbons.forEach(r => {
     r.visible = w > 0;
     r.position.x += 0.04 + w * 0.04;
     if (r.position.x > 6) r.position.x = -6;
   });
+  pwControls.update();
   pwRenderer.render(pwScene, pwCamera);
 }
 
@@ -3266,6 +3436,7 @@ function applyLanguage() {
       : "Discover 5 everyday cousins of the bamboo-copter—from straight-blowing axial fans to high-pressure centrifugal turbines!";
   }
   updateQuestHud();
+  refreshPinwheelLabels();
   renderScienceModeContent();
 }
 
